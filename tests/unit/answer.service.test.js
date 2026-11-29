@@ -22,6 +22,7 @@ const { submitAnswer } = require('../../src/services/answer.service');
 describe('answer.service submitAnswer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    answerRepository.findByPlayerAndOccurrence.mockResolvedValue(null);
   });
 
   function makePlayer(overrides = {}) {
@@ -205,17 +206,22 @@ describe('answer.service submitAnswer', () => {
     expect(answerRepository.createAnswer).not.toHaveBeenCalled();
   });
 
-  test('rejects a late request and does not create a TIMEOUT row', async () => {
+  test('rejects a late request after creating a TIMEOUT row', async () => {
     const startedAt = new Date(Date.now() - 20000);
     const player = makePlayer();
     gameSessionRepository.findByJoinCode.mockResolvedValue(makeSession({ question_started_at: startedAt }));
     gameSessionRepository.findPlayerSeat.mockResolvedValue(player);
     questionRepository.findById.mockResolvedValue(makeQuestion());
     sessionQuestionHistoryRepository.findOccurrence.mockResolvedValue({ occurrence_id: 5, displayed_at: startedAt });
+    gameSessionRepository.listPlayers.mockResolvedValue([player]);
+    answerRepository.findByPlayerAndOccurrence
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ answer_id: 9, answer_status: 'TIMEOUT' });
+    answerRepository.createAnswer.mockResolvedValue({ answer_id: 9, answer_status: 'TIMEOUT' });
 
     await expect(submitAnswer('123456', { question_id: 101, choice_id: 2 }, { user_id: 1 }))
-      .rejects.toMatchObject({ code: 'NO_ACTIVE_QUESTION' });
-    expect(answerRepository.createAnswer).not.toHaveBeenCalled();
+      .rejects.toMatchObject({ code: 'ANSWER_ALREADY_SUBMITTED' });
+    expect(answerRepository.createAnswer).toHaveBeenCalled();
   });
 
   test('uses server-derived elapsed time, not client input', async () => {

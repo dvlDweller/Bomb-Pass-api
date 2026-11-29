@@ -39,18 +39,11 @@ async function reconcileExpiredAnswers(session, transaction) {
   );
   if (!occurrence) return;
 
-  const listPlayers = gameSessionRepository.listPlayers;
-  if (typeof listPlayers !== 'function') return;
-  const players = await listPlayers(session.session_id, { transaction });
-  if (!Array.isArray(players)) return;
+  const players = await gameSessionRepository.listPlayers(session.session_id, { transaction });
   const activePlayers = players.filter((player) => player.player_status === 'ACTIVE');
 
   for (const player of activePlayers) {
-    const findByOccurrence = answerRepository.findByPlayerAndOccurrence;
-    const existing = typeof findByOccurrence === 'function'
-      ? await findByOccurrence(player.player_id, occurrence.occurrence_id, { transaction })
-      : null;
-    if (existing === undefined) return;
+    const existing = await answerRepository.findByPlayerAndOccurrence(player.player_id, occurrence.occurrence_id, { transaction });
     if (!existing) {
       await answerRepository.createAnswer({
         player_id: player.player_id,
@@ -67,6 +60,7 @@ async function reconcileExpiredAnswers(session, transaction) {
 
 async function submitAnswer(code, data, user) {
   const transaction = await sequelize.transaction();
+  let committed = false;
   try {
     const session = await gameSessionRepository.findByJoinCode(code, {
       transaction,
@@ -128,6 +122,8 @@ async function submitAnswer(code, data, user) {
       { transaction }
     );
     if (existingAnswer) {
+      await transaction.commit();
+      committed = true;
       throw conflict('ANSWER_ALREADY_SUBMITTED', 'You have already answered this question.');
     }
 
@@ -156,7 +152,9 @@ async function submitAnswer(code, data, user) {
     await transaction.commit();
     return toAnswerDto(answer);
   } catch (error) {
-    await transaction.rollback();
+    if (!committed) {
+      await transaction.rollback();
+    }
     throw error;
   }
 }

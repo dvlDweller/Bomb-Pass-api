@@ -134,15 +134,50 @@ describe('late submission', () => {
   test('returns ANSWER_ALREADY_SUBMITTED after timeout', async () => {
     const startedAt = new Date(Date.now() - 20000);
     const player = { player_id: 1, player_status: 'ACTIVE' };
+    const timeoutAnswer = { answer_id: 9, answer_status: 'TIMEOUT' };
     gameSessionRepository.findByJoinCode.mockResolvedValue(makeSession({ question_started_at: startedAt }));
     gameSessionRepository.findPlayerSeat.mockResolvedValue(player);
     questionRepository.findById.mockResolvedValue(makeQuestion());
     sessionQuestionHistoryRepository.findOccurrence.mockResolvedValue({ occurrence_id: 5 });
     gameSessionRepository.listPlayers.mockResolvedValue([player]);
-    answerRepository.findByPlayerAndOccurrence.mockResolvedValue({ answer_id: 9, answer_status: 'TIMEOUT' });
+    answerRepository.findByPlayerAndOccurrence
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue(timeoutAnswer);
+    answerRepository.createAnswer.mockResolvedValue(timeoutAnswer);
+
+    const { sequelize } = require('../../src/models');
+    const transaction = await sequelize.transaction();
+    transaction.commit.mockClear();
+    transaction.rollback.mockClear();
 
     await expect(submitAnswer('123456', { question_id: 101, choice_id: 2 }, { user_id: 1 }))
       .rejects.toMatchObject({ code: 'ANSWER_ALREADY_SUBMITTED' });
-    expect(answerRepository.createAnswer).not.toHaveBeenCalled();
+
+    expect(answerRepository.createAnswer).toHaveBeenCalled();
+    expect(transaction.commit).toHaveBeenCalled();
+    expect(transaction.rollback).not.toHaveBeenCalled();
   });
+
+  test('invalid choice does not commit', async () => {
+    const startedAt = new Date(Date.now() - 20000);
+    const player = { player_id: 1, player_status: 'ACTIVE' };
+    gameSessionRepository.findByJoinCode.mockResolvedValue(makeSession({ question_started_at: startedAt }));
+    gameSessionRepository.findPlayerSeat.mockResolvedValue(player);
+    questionRepository.findById.mockResolvedValue(makeQuestion());
+    sessionQuestionHistoryRepository.findOccurrence.mockResolvedValue({ occurrence_id: 5 });
+    gameSessionRepository.listPlayers.mockResolvedValue([player]);
+    answerRepository.findByPlayerAndOccurrence.mockResolvedValue(null);
+
+    const { sequelize } = require('../../src/models');
+    const transaction = await sequelize.transaction();
+    transaction.commit.mockClear();
+    transaction.rollback.mockClear();
+
+    await expect(submitAnswer('123456', { question_id: 101, choice_id: 999 }, { user_id: 1 }))
+      .rejects.toMatchObject({ code: 'INVALID_CHOICE' });
+
+    expect(transaction.commit).not.toHaveBeenCalled();
+    expect(transaction.rollback).toHaveBeenCalled();
+  });
+
 });
