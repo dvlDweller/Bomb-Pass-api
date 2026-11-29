@@ -20,6 +20,7 @@ const { changeStatus, advancePosition } = require('../../src/services/game-sessi
 describe('game-session changeStatus', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    gameSessionRepository.countPlayers.mockResolvedValue(3);
   });
 
   test('initializes a waiting session when it starts playing', async () => {
@@ -173,6 +174,7 @@ describe('game-session changeStatus', () => {
 describe('game-session advancePosition', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    gameSessionRepository.countPlayers.mockResolvedValue(3);
   });
 
   test('advances to the next question with a server-generated timestamp', async () => {

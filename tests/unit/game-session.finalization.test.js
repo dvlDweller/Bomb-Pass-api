@@ -1,3 +1,4 @@
+jest.mock('../../src/services/answer.service');
 jest.mock('../../src/repositories/game-session.repository');
 jest.mock('../../src/repositories/question.repository');
 jest.mock('../../src/repositories/session-question-history.repository');
@@ -7,10 +8,11 @@ jest.mock('../../src/models', () => {
 });
 
 const gameSessionRepository = require('../../src/repositories/game-session.repository');
+const answerService = require('../../src/services/answer.service');
 const { changeStatus, calculateFinalRanks } = require('../../src/services/game-session.service');
 
 describe('game-session finalization', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => { jest.clearAllMocks(); answerService.reconcileExpiredAnswers.mockResolvedValue(undefined); });
 
   test('host-ended finalizes active players and persists unique final ranks', async () => {
     const session = { status: 'playing', host_user_id: 1, session_id: 10 };

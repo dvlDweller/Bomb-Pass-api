@@ -18,12 +18,12 @@ async function create(values) {
   return GameSession.create(values);
 }
 
-async function createPlayer(values) {
-  return Player.create(values);
+async function createPlayer(values, options = {}) {
+  return Player.create(values, { transaction: options.transaction });
 }
 
-async function countPlayers(sessionId) {
-  return Player.count({ where: { session_id: sessionId } });
+async function countPlayers(sessionId, options = {}) {
+  return Player.count({ where: { session_id: sessionId }, transaction: options.transaction });
 }
 
 async function activateJoinedPlayers(sessionId, options = {}) {
@@ -40,18 +40,19 @@ async function update(session, changes, options = {}) {
   return session.update(changes, { transaction: options.transaction });
 }
 
-async function markSeen(player) {
+async function markSeen(player, options = {}) {
   return player.update({
     last_seen_at: new Date(),
     connection_status: 'CONNECTED',
     disconnected_at: null,
-  });
+  }, { transaction: options.transaction });
 }
 
-async function listPlayers(sessionId) {
+async function listPlayers(sessionId, options = {}) {
   return Player.findAll({
     where: { session_id: sessionId },
     order: [['player_id', 'ASC']],
+    transaction: options.transaction,
   });
 }
 
@@ -69,7 +70,7 @@ async function countByQuestionSet(questionSetId, options = {}) {
   });
 }
 
-async function findRunningSeatElsewhere(userId, excludedSessionId) {
+async function findRunningSeatElsewhere(userId, excludedSessionId, options = {}) {
   return Player.findOne({
     where: { user_id: userId },
     include: {
@@ -79,18 +80,20 @@ async function findRunningSeatElsewhere(userId, excludedSessionId) {
         session_id: { [Op.ne]: excludedSessionId },
       },
     },
+    transaction: options.transaction,
   });
 }
 
 async function listPlayersByScore(sessionId, limit) {
   const sql = `
-    SELECT p.player_id, p.nickname, p.score, p.player_status, p.joined_at,
-           COUNT(pe.penalty_id)::int AS penalty_count
+    SELECT p.player_id, p.nickname, p.score, p.player_status, p.joined_at, p.final_rank,
+           COUNT(pe.penalty_id)::int AS penalty_count,
+           RANK() OVER (ORDER BY p.score DESC) AS live_rank
       FROM players p
       LEFT JOIN penalties pe ON pe.player_id = p.player_id
      WHERE p.session_id = :sessionId
      GROUP BY p.player_id
-     ORDER BY p.score DESC, COUNT(pe.penalty_id) ASC, p.joined_at ASC, p.player_id ASC
+     ORDER BY CASE WHEN p.final_rank IS NULL THEN 1 ELSE 0 END, p.final_rank ASC, p.score DESC, COUNT(pe.penalty_id) ASC, p.joined_at ASC, p.player_id ASC
      LIMIT :limit
   `;
   return sequelize.query(sql, {

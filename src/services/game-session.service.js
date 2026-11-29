@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { UniqueConstraintError } = require('sequelize');
 const gameSessionRepository = require('../repositories/game-session.repository');
+const answerRepository = require('../repositories/answer.repository');
 const questionRepository = require('../repositories/question.repository');
 const sessionQuestionHistoryRepository = require('../repositories/session-question-history.repository');
 const questionSetService = require('./question-set.service');
@@ -10,6 +11,7 @@ const { sequelize } = require('../models');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 const gameInfo = require('../config/game-info');
+const answerService = require('./answer.service');
 const { rankPlayers } = require('../utils/rank-players');
 
 const MAX_CODE_ATTEMPTS = 5;
@@ -149,9 +151,14 @@ async function changeStatus(code, newStatus, user) {
       changes.current_question_id = firstQuestion.question_id;
       changes.question_started_at = occurrence.displayed_at;
 
+      const playerCount = await gameSessionRepository.countPlayers(session.session_id, { transaction });
+      if (playerCount < gameInfo.min_players) {
+        throw conflict('NOT_ENOUGH_PLAYERS', 'At least 3 players are required to start this session.');
+      }
       await gameSessionRepository.activateJoinedPlayers(session.session_id, { transaction });
     }
     if (newStatus === 'ended') {
+      await answerService.reconcileExpiredAnswers(session, transaction);
       const endedAt = new Date();
       changes.ended_at = endedAt;
       changes.session_end_reason = 'host_ended';
@@ -193,6 +200,8 @@ async function advancePosition(code, requestedPosition, user) {
       throw conflict('SESSION_NOT_PLAYING', 'This session is not currently playing.');
     }
 
+    await answerService.reconcileExpiredAnswers(session, transaction);
+
     const questions = await questionRepository.listByQuestionSet(session.question_set_id, { transaction });
     if (questions.length === 0) {
       throw conflict('QUESTION_SET_EMPTY', 'This session cannot progress because its question set has no questions.');
@@ -225,6 +234,32 @@ async function advancePosition(code, requestedPosition, user) {
       );
     }
 
+    const currentQuestion = await questionRepository.findById(session.current_question_id, { transaction });
+    if (currentQuestion) {
+      const startedAt = new Date(session.question_started_at);
+      const deadline = new Date(startedAt.getTime() + currentQuestion.time_limit_seconds * 1000);
+      if (Date.now() < deadline.getTime()) {
+        const occurrence = await sessionQuestionHistoryRepository.findOccurrence(
+          session.session_id,
+          session.current_cycle_number,
+          session.current_question_id,
+          { transaction }
+        );
+        if (occurrence) {
+          const players = await gameSessionRepository.listPlayers(session.session_id, { transaction });
+          const activePlayers = players.filter((p) => p.player_status === 'ACTIVE');
+          let unanswered = 0;
+          for (const player of activePlayers) {
+            const ans = await answerRepository.findByPlayerAndOccurrence(player.player_id, occurrence.occurrence_id, { transaction });
+            if (!ans) unanswered += 1;
+          }
+          if (unanswered > 0) {
+            throw conflict('ANSWER_WINDOW_OPEN', 'Not all players have answered and the answer window is still open.');
+          }
+        }
+      }
+    }
+
     const updated = await gameSessionRepository.update(session, {
       current_position: requestedPosition,
       current_question_id: nextQuestion.question_id,
@@ -239,52 +274,50 @@ async function advancePosition(code, requestedPosition, user) {
 }
 
 async function joinOrRejoin(code, nickname, user) {
-  const session = await gameSessionRepository.findByJoinCode(code);
-  if (!session) {
-    throw notFound('SESSION_NOT_FOUND', `Session with join code ${code} not found.`);
-  }
+  const transaction = await sequelize.transaction();
+  try {
+    const session = await gameSessionRepository.findByJoinCode(code, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!session) {
+      throw notFound('SESSION_NOT_FOUND', `Session with join code ${code} not found.`);
+    }
 
-  const existingSeat = await gameSessionRepository.findPlayerSeat(
-    session.session_id,
-    user.user_id
-  );
-  if (existingSeat) {
-    await gameSessionRepository.markSeen(existingSeat);
-    return { session, player: existingSeat, created: false, rejoined: true };
-  }
+    const existingSeat = await gameSessionRepository.findPlayerSeat(session.session_id, user.user_id, { transaction });
+    if (existingSeat) {
+      await gameSessionRepository.markSeen(existingSeat, { transaction });
+      await transaction.commit();
+      return { session, player: existingSeat, created: false, rejoined: true };
+    }
 
-  const runningElsewhere = await gameSessionRepository.findRunningSeatElsewhere(
-    user.user_id,
-    session.session_id
-  );
-  if (runningElsewhere) {
-    throw conflict(
-      'ALREADY_IN_GAME',
-      'You are still playing another game. Finish it first.'
-    );
-  }
+    const runningElsewhere = await gameSessionRepository.findRunningSeatElsewhere(user.user_id, session.session_id, { transaction });
+    if (runningElsewhere) {
+      throw conflict('ALREADY_IN_GAME', 'You are still playing another game. Finish it first.');
+    }
 
-  if (session.status === 'ended') {
-    throw conflict('SESSION_ENDED', 'This session has ended and cannot be joined.');
-  }
-  if (session.status !== 'waiting') {
-    throw conflict('SESSION_NOT_JOINABLE', 'This session is not currently joinable.');
-  }
+    if (session.status === 'ended') {
+      throw conflict('SESSION_ENDED', 'This session has ended and cannot be joined.');
+    }
+    if (session.status !== 'waiting') {
+      throw conflict('SESSION_NOT_JOINABLE', 'This session is not currently joinable.');
+    }
 
-  const playerCount = await gameSessionRepository.countPlayers(session.session_id);
-  if (playerCount >= gameInfo.max_players) {
-    throw conflict('SESSION_FULL', 'This session has reached its maximum capacity.');
+    const playerCount = await gameSessionRepository.countPlayers(session.session_id, { transaction });
+    if (playerCount >= gameInfo.max_players) {
+      throw conflict('SESSION_FULL', 'This session has reached its maximum capacity.');
+    }
+
+    const player = await gameSessionRepository.createPlayer({
+      session_id: session.session_id,
+      user_id: user.user_id,
+      nickname,
+    }, { transaction });
+
+    await transaction.commit();
+    return { session, player, created: true, rejoined: false };
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
   }
-
-  const player = await gameSessionRepository.createPlayer({
-    session_id: session.session_id,
-    user_id: user.user_id,
-    nickname,
-  });
-
-  return { session, player, created: true, rejoined: false };
 }
-
 async function listPlayers(code) {
   const session = await gameSessionRepository.findByJoinCode(code);
   if (!session) {
@@ -339,20 +372,12 @@ async function leaderboard(code, limit) {
     throw notFound('SESSION_NOT_FOUND', `Session with join code ${code} not found.`);
   }
   const rows = await gameSessionRepository.listPlayersByScore(session.session_id, limit);
-  const mapped = rows.map((r) => ({
+  return rows.map((r) => ({
+    rank: Number(r.live_rank),
     nickname: r.nickname,
     score: Number(r.score),
     player_status: r.player_status,
-    penalty_count: Number(r.penalty_count),
-    joined_at: r.joined_at,
-    player_id: r.player_id,
-  }));
-  const ranked = rankPlayers(mapped);
-  return ranked.map(({ rank, nickname, score, player_status }) => ({
-    rank,
-    nickname,
-    score,
-    player_status,
+    final_rank: r.final_rank == null ? null : Number(r.final_rank),
   }));
 }
 module.exports = { create, get, getCurrentQuestion, changeStatus, advancePosition, joinOrRejoin, listPlayers, leaderboard, calculateFinalRanks };
