@@ -9,7 +9,7 @@ const answerController = require('../controllers/answer.controller');
 
 const router = Router();
 
-// Create a session — host or admin only.
+// Create a session --- host or admin only.
 router.post(
   '/',
   requireUser('HOST', 'ADMIN'),
@@ -18,7 +18,7 @@ router.post(
   gameSessionController.create
 );
 
-// Retrieve a session — public access.
+// Retrieve a session --- public access.
 router.get(
   '/:code',
   codeParam,
@@ -26,7 +26,7 @@ router.get(
   gameSessionController.get
 );
 
-// Retrieve the current question — public access, without answer correctness.
+// Retrieve the current question --- public access, without answer correctness.
 router.get(
   '/:code/question',
   codeParam,
@@ -34,7 +34,7 @@ router.get(
   gameSessionController.getCurrentQuestion
 );
 
-// Change session status — host or admin only.
+// Change session status --- host or admin only.
 router.patch(
   '/:code',
   requireUser('HOST', 'ADMIN'),
@@ -44,7 +44,7 @@ router.patch(
   gameSessionController.changeStatus
 );
 
-// Join or rejoin a session — any authenticated user.
+// Join or rejoin a session --- any authenticated user.
 router.post(
   '/:code/players',
   requireUser(),
@@ -54,7 +54,7 @@ router.post(
   gameSessionController.join
 );
 
-// List session players — public access.
+// List session players --- public access.
 router.get(
   '/:code/players',
   codeParam,
@@ -62,7 +62,7 @@ router.get(
   gameSessionController.list
 );
 
-// Submit an answer — any authenticated, seated player.
+// Submit an answer --- any authenticated, seated player.
 router.post(
   '/:code/answers',
   requireUser(),
@@ -72,7 +72,7 @@ router.post(
   answerController.submit
 );
 
-// Retrieve the leaderboard � public access.
+// Retrieve the leaderboard - public access.
 router.get(
   '/:code/leaderboard',
   codeParam,
