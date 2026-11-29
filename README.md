@@ -134,3 +134,19 @@ voucher_redemptions
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## M3 Gameplay endpoints
+
+| Method | Path | Purpose | Who may call it |
+|---|---|---|---|
+| GET | /sessions/:code/question | Current question without correctness | Public |
+| POST | /sessions/:code/answers | Submit an answer using `question_id` and `choice_id` | Seated ACTIVE player (Bearer token) |
+| GET | /sessions/:code/leaderboard?limit=10 | Live shared score ranks; persisted `final_rank` after end | Public |
+
+Scoring: +10 points for a correct answer, 0 for incorrect or timeout. Answer timing is server-controlled using `question_started_at` and the question `time_limit_seconds`. TIMEOUT answers use `choice_id = null`, elapsed time equal to the full question window, and zero points.
+
+Completion: remaining ACTIVE players become `FINISHED` when the session ends. Eliminated and forfeited players remain unchanged. Host-ended sessions have no winner and no normal completion EXP.
+
+Ranking: during play, equal scores share the same M3 rank. After ending, `final_rank` contains the unique persisted placement. These are separate concepts.
+
+Known limitations: normal last-player and duration-limit ending mechanisms, repeated question cycles, bomb passing, penalties, elimination, and automatic winner selection are not implemented in this M3 scope.

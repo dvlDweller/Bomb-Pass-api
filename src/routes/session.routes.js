@@ -2,11 +2,14 @@ const { Router } = require('express');
 const requireUser = require('../middlewares/require-user');
 const validate = require('../middlewares/validate');
 const { codeParam, createRules, statusRules, joinRules } = require('../validators/game-session.validator');
+const { limitRules } = require('../validators/leaderboard.validator');
+const { answerRules } = require('../validators/answer.validator');
 const gameSessionController = require('../controllers/game-session.controller');
+const answerController = require('../controllers/answer.controller');
 
 const router = Router();
 
-// Create a session — host or admin only.
+// Create a session --- host or admin only.
 router.post(
   '/',
   requireUser('HOST', 'ADMIN'),
@@ -15,7 +18,7 @@ router.post(
   gameSessionController.create
 );
 
-// Retrieve a session — public access.
+// Retrieve a session --- public access.
 router.get(
   '/:code',
   codeParam,
@@ -23,7 +26,15 @@ router.get(
   gameSessionController.get
 );
 
-// Change session status — host or admin only.
+// Retrieve the current question --- public access, without answer correctness.
+router.get(
+  '/:code/question',
+  codeParam,
+  validate,
+  gameSessionController.getCurrentQuestion
+);
+
+// Change session status --- host or admin only.
 router.patch(
   '/:code',
   requireUser('HOST', 'ADMIN'),
@@ -33,7 +44,7 @@ router.patch(
   gameSessionController.changeStatus
 );
 
-// Join or rejoin a session — any authenticated user.
+// Join or rejoin a session --- any authenticated user.
 router.post(
   '/:code/players',
   requireUser(),
@@ -43,7 +54,7 @@ router.post(
   gameSessionController.join
 );
 
-// List session players — public access.
+// List session players --- public access.
 router.get(
   '/:code/players',
   codeParam,
@@ -51,4 +62,22 @@ router.get(
   gameSessionController.list
 );
 
+// Submit an answer --- any authenticated, seated player.
+router.post(
+  '/:code/answers',
+  requireUser(),
+  codeParam,
+  answerRules,
+  validate,
+  answerController.submit
+);
+
+// Retrieve the leaderboard - public access.
+router.get(
+  '/:code/leaderboard',
+  codeParam,
+  limitRules,
+  validate,
+  gameSessionController.leaderboard
+);
 module.exports = router;
