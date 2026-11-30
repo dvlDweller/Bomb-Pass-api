@@ -26,4 +26,16 @@ describe('CORS', () => {
     const res = await request(app).get('/api/v1/__m4_cors_probe__');
     expect(res.status).toBe(404);
   });
+
+  test('OPTIONS preflight for an allowed origin is accepted', async () => {
+    const res = await request(app)
+      .options('/api/v1/__m4_cors_probe__')
+      .set('Origin', allowed)
+      .set('Access-Control-Request-Method', 'GET')
+      .set('Access-Control-Request-Headers', 'Content-Type');
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(allowed);
+    expect(res.headers['access-control-allow-methods']).toMatch(/GET/i);
+    expect(res.headers['access-control-allow-headers']).toMatch(/Content-Type/i);
+  });
 });

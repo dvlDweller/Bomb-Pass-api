@@ -150,3 +150,19 @@ Completion: remaining ACTIVE players become `FINISHED` when the session ends. El
 Ranking: during play, equal scores share the same M3 rank. After ending, `final_rank` contains the unique persisted placement. These are separate concepts.
 
 Known limitations: normal last-player and duration-limit ending mechanisms, repeated question cycles, bomb passing, penalties, elimination, and automatic winner selection are not implemented in this M3 scope.
+
+## Automated tests
+
+Run unit and API tests:
+
+`ash
+npm test
+`
+
+Run with coverage:
+
+`ash
+npm run test:coverage
+`
+
+Tests use an isolated <DB_NAME>_test database. DATABASE_URL is ignored in test mode.

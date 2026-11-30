@@ -3,6 +3,7 @@
 // It works while the API is running, and whatever rows the API has created.
 const { sequelize } = require('../src/models');
 const env = require('../src/config/env');
+const { assertSafeTestDatabase } = require('./lib/test-db-guard');
 
 async function main() {
   if (env.nodeEnv === 'production') {
@@ -18,6 +19,7 @@ async function main() {
   if (env.nodeEnv === 'test' && !effectiveDbName.endsWith('_test')) {
     throw new Error('Refusing to wipe a non-test database in test mode.');
   }
+  assertSafeTestDatabase(effectiveDbName, env.nodeEnv);
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
   console.log(`Database ${env.db.name} is empty.`);
