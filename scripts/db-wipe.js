@@ -8,6 +8,16 @@ async function main() {
   if (env.nodeEnv === 'production') {
     throw new Error('db:reset is for development only.');
   }
+  const effectiveDbName = sequelize.config && sequelize.config.database ? String(sequelize.config.database) : null;
+  if (!effectiveDbName) {
+    throw new Error('Unable to determine the target database name.');
+  }
+  if (effectiveDbName === 'bomb_pass') {
+    throw new Error('Refusing to wipe the protected bomb_pass database.');
+  }
+  if (env.nodeEnv === 'test' && !effectiveDbName.endsWith('_test')) {
+    throw new Error('Refusing to wipe a non-test database in test mode.');
+  }
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
   console.log(`Database ${env.db.name} is empty.`);
