@@ -155,14 +155,14 @@ Known limitations: normal last-player and duration-limit ending mechanisms, repe
 
 Run unit and API tests:
 
-`ash
+```bash
 npm test
-`
+```
 
 Run with coverage:
 
-`ash
+```bash
 npm run test:coverage
-`
+```
 
-Tests use an isolated <DB_NAME>_test database. DATABASE_URL is ignored in test mode.
+Tests use an isolated `<DB_NAME>_test` database. `DATABASE_URL` is ignored in test mode.

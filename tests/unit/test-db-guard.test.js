@@ -86,3 +86,9 @@ describe('combined database guard', () => {
     expect(() => assertSafeDatabase('bomb_pass_m4_rehearsal_test', 'staging', { host: '127.0.0.1' })).toThrow();
   });
 });
+
+describe('host selection regression', () => {
+  test('rejects a remote actual Sequelize host even when DB_HOST is local', () => {
+    expect(() => assertSafeDevelopmentDatabase('ci_game', 'db.example.com')).toThrow(/non-local host/);
+  });
+});
