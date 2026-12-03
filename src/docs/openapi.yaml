@@ -5,15 +5,23 @@ info:
   description: >
     Bomb Pass is a multiplayer multiple-choice quiz game where a wrong answer
     or a timeout locks the bomb pass. This API implements Hub Contract v1.3.
-    Every error uses the envelope
-    { "error": { "code": "...", "message": "...", "details": [...] } }.
+    API errors use the { error: { code, message } } envelope. Validation
+    errors may also include a details array.
 
 
-    Public endpoints do not require a token. Because the API reads an
-    Authorization header when one is present, an invalid Bearer token is
-    rejected with 401 INVALID_TOKEN before the route runs. Log in with
-    POST /auth/login, then click Authorize and paste the token for the
-    bearerAuth scheme. Use the Hub key for the hubKey scheme.
+    Operations marked with security: [] do not require authentication
+    credentials. However, routes mounted after the currentUser middleware
+    still inspect a supplied Authorization header. A malformed Authorization
+    header or invalid, expired, or otherwise rejected Bearer token can
+    produce 401 INVALID_TOKEN, even when the operation itself does not require
+    authentication.
+
+    This behavior does not apply to /health, /game-info, /results,
+    /openapi.json, or /docs/, because these routes are mounted before
+    currentUser. GET /results separately requires the X-Hub-Key header.
+
+    Log in with POST /auth/login, then click Authorize and paste the token for
+    the bearerAuth scheme. Use the Hub key for the hubKey scheme.
   contact:
     name: Karl Abraham M. Saboco (dvlDweller)
 servers:
