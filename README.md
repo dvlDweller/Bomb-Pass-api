@@ -1,5 +1,7 @@
 # Bomb Pass API
 
+[![CS 313 check](https://github.com/dvlDweller/Bomb-Pass-api/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/dvlDweller/Bomb-Pass-api/actions/workflows/check.yml)
+
 Backend API for **Bomb Pass**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
@@ -85,7 +87,24 @@ Protected Week 11 routes (`/question-sets`, `/sessions` host actions) now requir
 
 The legacy `X-Demo-User` header is no longer accepted; `/auth/me` rejects it with 401.
 
-## Endpoints (Hub Contract v1.2)
+## API documentation
+
+The API is documented with OpenAPI 3.0.3. The documentation routes are public and are mounted before `currentUser`, so they do not need a login.
+
+- Swagger UI: http://localhost:3001/api/v1/docs/
+- OpenAPI JSON: http://localhost:3001/api/v1/openapi.json
+
+### Authorizing in Swagger UI
+
+1. Log in with `POST /api/v1/auth/login` using a seeded account.
+2. Copy the `token` from the response.
+3. Click **Authorize** in Swagger UI.
+4. Paste the token into the `bearerAuth` field and authorize.
+5. For `GET /api/v1/results`, use the `hubKey` field with the value of `HUB_API_KEY` from `.env`.
+
+Public operations declare `security: []`. Protected operations use `bearerAuth` (HTTP Bearer JWT). The Hub results operation uses `hubKey` (the `X-Hub-Key` header).
+
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -93,17 +112,30 @@ Base URL: `http://localhost:3001/api/v1`
 |---|---|---|---|
 | GET | /health | Is the API up and can it reach the database? | Public |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | Public |
-| GET | /results | Finished games, every player, and the top 3. Needs `X-Hub-Key` header. Optional `?since=` | Anyone with the hub key |
-| GET | /question-sets | List all question sets | HOST or ADMIN (Bearer token) |
-| GET | /question-sets/:id | Get one question set | HOST or ADMIN (Bearer token) |
-| POST | /question-sets | Create a question set | HOST or ADMIN (Bearer token) |
-| PATCH | /question-sets/:id | Update a question set | HOST or ADMIN (Bearer token) |
-| DELETE | /question-sets/:id | Remove a question set | HOST or ADMIN (Bearer token) |
-| POST | /sessions | Create a session | HOST or ADMIN (Bearer token) |
-| GET | /sessions/:code | Retrieve a session by join code | Public |
-| PATCH | /sessions/:code | Change session status (waiting→playing/ended, playing→ended) | HOST or ADMIN (Bearer token) |
-| POST | /sessions/:code/players | Join or rejoin a session | Any authenticated user (Bearer token) |
-| GET | /sessions/:code/players | List session players | Public |
+| GET | /results | Finished games, every player, and the top 3. Needs `X-Hub-Key`; optional `?since=` | Anyone with the hub key |
+| POST | /auth/register | Create a PLAYER account | Public |
+| POST | /auth/login | Log in and receive a JWT | Public |
+| GET | /auth/me | Get the authenticated account | Any authenticated user |
+| GET | /users | List all accounts | ADMIN |
+| PATCH | /users/{id}/role | Change an account role | ADMIN |
+| GET | /question-sets | List question sets; optional `?page=`, `?limit=`, `?sort=`, `?order=`, `?q=` | HOST (own sets) or ADMIN (all sets) |
+| GET | /question-sets/{id} | Get one question set; `?include=questions` is owner-only | ADMIN or the owner |
+| POST | /question-sets | Create a question set | HOST or ADMIN |
+| PATCH | /question-sets/{id} | Update a question set | The owner or ADMIN |
+| DELETE | /question-sets/{id} | Remove a question set | The owner or ADMIN |
+| PUT | /question-sets/{id}/cover | Upload a PNG/JPEG cover, maximum 1 MB, field `cover` | The owner or ADMIN |
+| GET | /question-sets/{id}/questions | List the questions and choices in a set | The owner only |
+| POST | /question-sets/{id}/questions | Add a question with 2–4 choices | The owner only |
+| PATCH | /question-sets/{id}/questions/{questionId} | Update a question | The owner only |
+| DELETE | /question-sets/{id}/questions/{questionId} | Delete a question | The owner only |
+| POST | /sessions | Create a game session | HOST or ADMIN |
+| GET | /sessions/{code} | Retrieve a session by join code | Public |
+| PATCH | /sessions/{code} | Start, advance, or end a session | The session host or ADMIN |
+| POST | /sessions/{code}/players | Join or rejoin a session | Any authenticated user |
+| GET | /sessions/{code}/players | List session players and scores | Public |
+| GET | /sessions/{code}/question | Current question without `correct_index` | Public |
+| POST | /sessions/{code}/answers | Submit an answer using `question_id` and `choice_id` | A seated ACTIVE player |
+| GET | /sessions/{code}/leaderboard | Live shared score ranks; optional `?limit=` 1–50 | Public |
 
 ## What "completed" means in my game
 
@@ -135,13 +167,9 @@ voucher_redemptions
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
 
-## M3 Gameplay endpoints
+## Gameplay rules
 
-| Method | Path | Purpose | Who may call it |
-|---|---|---|---|
-| GET | /sessions/:code/question | Current question without correctness | Public |
-| POST | /sessions/:code/answers | Submit an answer using `question_id` and `choice_id` | Seated ACTIVE player (Bearer token) |
-| GET | /sessions/:code/leaderboard?limit=10 | Live shared score ranks; persisted `final_rank` after end | Public |
+The three gameplay endpoints are listed in the main endpoint inventory above.
 
 Scoring: +10 points for a correct answer, 0 for incorrect or timeout. Answer timing is server-controlled using `question_started_at` and the question `time_limit_seconds`. TIMEOUT answers use `choice_id = null`, elapsed time equal to the full question window, and zero points.
 
@@ -166,3 +194,5 @@ npm run test:coverage
 ```
 
 Tests use an isolated `<DB_NAME>_test` database. `DATABASE_URL` is ignored in test mode.
+
+The API documentation contract and Swagger UI are covered by `tests/api/docs.api.test.js`.

@@ -9,6 +9,9 @@ router.use('/health', require('./health.routes'));
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
+// Week 15: the API documentation is public, so it also comes before currentUser.
+router.use(require('./docs.routes'));
+
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);
 
