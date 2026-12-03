@@ -226,7 +226,7 @@ test('uses the correct security requirement for every operation', () => {
 });
 
 test('documents the possible 401 response for routes after currentUser', () => {
-  const componentRef = '#/components/responses/Unauthorized';
+  const componentRef = '#/components/responses/InvalidToken';
   const affected = [
     'POST /auth/register',
     'GET /sessions/{code}',
@@ -236,6 +236,15 @@ test('documents the possible 401 response for routes after currentUser', () => {
   ];
 
   const problems = [];
+
+  const component = resolveRef(spec, componentRef);
+  if (!component) {
+    problems.push(`${componentRef} does not resolve`);
+  } else {
+    const example = component.content && component.content['application/json'] && component.content['application/json'].example;
+    const code = example && example.error && example.error.code;
+    if (code !== 'INVALID_TOKEN') problems.push(`${componentRef} example does not use INVALID_TOKEN`);
+  }
 
   affected.forEach((name) => {
     const operation = operations.find((entry) => entry.name === name);

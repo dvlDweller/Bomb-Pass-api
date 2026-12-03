@@ -206,6 +206,20 @@ components:
             error:
               code: AUTH_REQUIRED
               message: "Log in first: send the header Authorization: Bearer <token>."
+    InvalidToken:
+      description: >
+        401. The supplied Authorization header is malformed or contains an
+        invalid, expired, or otherwise rejected Bearer token (INVALID_TOKEN).
+        Authentication credentials are not required for this operation;
+        omit the Authorization header to call it without credentials.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: INVALID_TOKEN
+              message: This token is not valid. Log in again.
     HubKeyRequired:
       description: 401. The X-Hub-Key header is missing or does not match the server's Hub key.
       content:
@@ -1431,7 +1445,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          $ref: "#/components/responses/InvalidToken"
         "409":
           description: The school ID or email is already registered (SCHOOL_ID_TAKEN or EMAIL_TAKEN).
           content:
@@ -2232,7 +2246,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          $ref: "#/components/responses/InvalidToken"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2415,7 +2429,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          $ref: "#/components/responses/InvalidToken"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2462,7 +2476,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          $ref: "#/components/responses/InvalidToken"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -2600,7 +2614,7 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          $ref: "#/components/responses/Unauthorized"
+          $ref: "#/components/responses/InvalidToken"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
