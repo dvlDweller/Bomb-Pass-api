@@ -225,6 +225,45 @@ test('uses the correct security requirement for every operation', () => {
   expect(problems).toEqual([]);
 });
 
+test('documents the possible 401 response for routes after currentUser', () => {
+  const componentRef = '#/components/responses/Unauthorized';
+  const affected = [
+    'POST /auth/register',
+    'GET /sessions/{code}',
+    'GET /sessions/{code}/players',
+    'GET /sessions/{code}/question',
+    'GET /sessions/{code}/leaderboard',
+  ];
+
+  const problems = [];
+
+  affected.forEach((name) => {
+    const operation = operations.find((entry) => entry.name === name);
+    if (!operation) {
+      problems.push(`${name} is missing`);
+      return;
+    }
+
+    const response = operation.op.responses && operation.op.responses['401'];
+    if (!response) problems.push(`${name} has no 401 response`);
+    else if (response.$ref !== componentRef) problems.push(`${name} 401 does not use ${componentRef}`);
+  });
+
+  const login = operations.find((entry) => entry.name === 'POST /auth/login');
+  const login401 = login && login.op.responses && login.op.responses['401'];
+  if (!login401) {
+    problems.push('POST /auth/login has no 401 response');
+  } else {
+    const resolved = login401.$ref ? resolveRef(spec, login401.$ref) : login401;
+    const description = resolved && resolved.description ? String(resolved.description) : '';
+    if (!description.includes('INVALID_CREDENTIALS') || !description.includes('INVALID_TOKEN')) {
+      problems.push('POST /auth/login 401 does not describe INVALID_CREDENTIALS and INVALID_TOKEN');
+    }
+  }
+
+  expect(problems).toEqual([]);
+});
+
 test('GET /docs/ serves Swagger UI', async () => {
   const res = await request(app).get('/api/v1/docs/');
   expect(res.status).toBe(200);

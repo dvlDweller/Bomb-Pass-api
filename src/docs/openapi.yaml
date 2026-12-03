@@ -1430,6 +1430,8 @@ paths:
                   created_at: "2026-12-01T09:15:00.000Z"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "409":
           description: The school ID or email is already registered (SCHOOL_ID_TAKEN or EMAIL_TAKEN).
           content:
@@ -1483,7 +1485,10 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: The school ID or password is wrong (INVALID_CREDENTIALS).
+          description: >
+            The school ID or password is wrong (INVALID_CREDENTIALS), or a
+            malformed or invalid Authorization header was rejected by
+            currentUser (INVALID_TOKEN).
           content:
             application/json:
               schema:
@@ -2226,6 +2231,8 @@ paths:
                   created_at: "2026-12-01T09:30:00.000Z"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2407,6 +2414,8 @@ paths:
                     score: 10
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -2452,6 +2461,8 @@ paths:
                       text: Mercury
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -2588,6 +2599,8 @@ paths:
                     final_rank: null
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
