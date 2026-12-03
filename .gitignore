@@ -16,3 +16,6 @@ Thumbs.db
 coverage/
 uploads/*/*
 !uploads/*/.gitkeep
+
+# Live smoke-test credentials - local Postman environment only
+postman/live/live-smoke.postman_environment.json

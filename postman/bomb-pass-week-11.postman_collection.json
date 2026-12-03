@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "fa997fdc-847a-4c5d-9424-8e8d9f2a9801",
     "name": "Bomb Pass Week 11 Module 1 - Question Set CRUD Copy",
-    "description": "Postman collection for testing Question Set Full CRUD (Module 1, Step 4) and Sessions & Joining (Module 2).\n\nSeeded accounts used:\n- host: school_id 2099-0001 (Host Account, HOST role)\n- otherHost: school_id 2099-0003 (Second Host, HOST role)\n- player: school_id 2099-1001 (Alice Player, PLAYER role)\n\nCollection variables:\n- baseUrl: http://localhost:3001/api/v1\n- host, otherHost, player: school_id values for X-Demo-User header\n- setId: captured from the create question-set response, reused across subsequent cases\n- sessionCode: captured from the create session response, reused across session cases\n- playerId, playerScore: captured from the first join, reused to verify rejoin",
+    "description": "Postman collection for testing Question Set Full CRUD (Module 1, Step 4) and Sessions & Joining (Module 2).\n\nSeeded accounts used:\n- host: school_id 2099-0001 (Host Account, HOST role)\n- otherHost: school_id 2099-0003 (Second Host, HOST role)\n- player: school_id 2099-1001 (Alice Player, PLAYER role)\n\nM2 session flow: the seeded player 2099-1006 joins first. The other seeded PLAYER accounts (2099-1001 through 2099-1005) are already seated in the seeded playing session 202502, so the collection registers two additional PLAYER accounts before the host starts the M2 session.\n\nCollection variables:\n- baseUrl: http://localhost:3001/api/v1\n- host, otherHost, player: school_id values for X-Demo-User header\n- setId: captured from the create question-set response, reused across subsequent cases\n- sessionCode: captured from the create session response, reused across session cases\n- playerId, playerScore: captured from the first join, reused to verify rejoin",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "59139285",
     "_collection_link": "https://go.postman.co/collection/59139285-fa997fdc-847a-4c5d-9424-8e8d9f2a9801?source=collection_link"
@@ -2375,6 +2375,285 @@
       "response": []
     },
     {
+      "name": "M2 - Register Player 2",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const used = new Set(['1001','1002','1003','1004','1005','1006']);\nconst registered = pm.collectionVariables.get('registerSchoolId');\nif (registered && registered.indexOf('2099-') === 0) used.add(registered.slice(5));\nconst suffixes = new Set();\nwhile (suffixes.size < 2) {\n  const candidate = String(Math.floor(4000 + Math.random() * 2000));\n  if (!used.has(candidate)) suffixes.add(candidate);\n}\nconst [player2, player3] = [...suffixes];\npm.collectionVariables.set('m2Player2SchoolId', '2099-' + player2);\npm.collectionVariables.set('m2Player3SchoolId', '2099-' + player3);\npm.collectionVariables.set('m2Player2Email', 'm2' + Date.now() + 'b@bombpass.test');\npm.collectionVariables.set('m2Player3Email', 'm2' + Date.now() + 'c@bombpass.test');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () {\n  pm.response.to.have.status(201);\n});\npm.test(\"Registered M2 player has PLAYER role\", function () {\n  pm.expect(pm.response.json().user.role).to.eql('PLAYER');\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"school_id\": \"{{m2Player2SchoolId}}\",\n  \"full_name\": \"M2 Player 2\",\n  \"email\": \"{{m2Player2Email}}\",\n  \"password\": \"{{playerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "M2 - Login Player 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {\n  pm.response.to.have.status(200);\n});\npm.test(\"Login returns a JWT\", function () {\n  const json = pm.response.json();\n  pm.expect(json.token).to.be.a('string').and.to.have.length.above(0);\n});\npm.collectionVariables.set(\"m2Player2Token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"school_id\": \"{{m2Player2SchoolId}}\",\n  \"password\": \"{{playerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "M2 - Player 2 Joins",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () {\n  pm.response.to.have.status(201);\n});\npm.test(\"Player 2 joined with a distinct nickname\", function () {\n  const json = pm.response.json();\n  pm.expect(json.nickname).to.eql('Migo2');\n  pm.expect(json.rejoined).to.eql(false);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{m2Player2Token}}",
+            "description": "Authenticated as M2 Player 2"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Migo2\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sessions",
+            "{{sessionCode}}",
+            "players"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "M2 - Register Player 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () {\n  pm.response.to.have.status(201);\n});\npm.test(\"Registered M2 player has PLAYER role\", function () {\n  pm.expect(pm.response.json().user.role).to.eql('PLAYER');\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"school_id\": \"{{m2Player3SchoolId}}\",\n  \"full_name\": \"M2 Player 3\",\n  \"email\": \"{{m2Player3Email}}\",\n  \"password\": \"{{playerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "M2 - Login Player 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {\n  pm.response.to.have.status(200);\n});\npm.test(\"Login returns a JWT\", function () {\n  const json = pm.response.json();\n  pm.expect(json.token).to.be.a('string').and.to.have.length.above(0);\n});\npm.collectionVariables.set(\"m2Player3Token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"school_id\": \"{{m2Player3SchoolId}}\",\n  \"password\": \"{{playerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "M2 - Player 3 Joins",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", function () {\n  pm.response.to.have.status(201);\n});\npm.test(\"Player 3 joined with a distinct nickname\", function () {\n  const json = pm.response.json();\n  pm.expect(json.nickname).to.eql('Migo3');\n  pm.expect(json.rejoined).to.eql(false);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{m2Player3Token}}",
+            "description": "Authenticated as M2 Player 3"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"Migo3\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sessions/{{sessionCode}}/players",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "sessions",
+            "{{sessionCode}}",
+            "players"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "M2 - List Session Players",
       "event": [
         {
@@ -2382,7 +2661,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status is 200\", function () {\n  pm.response.to.have.status(200);\n});\npm.test(\"Response contains players array\", function () {\n  const json = pm.response.json();\n  pm.expect(json.players).to.be.an('array');\n  pm.expect(json.players.length).to.be.greaterThan(0);\n});"
+              "pm.test(\"Status is 200\", function () {\n  pm.response.to.have.status(200);\n});\npm.test(\"Response contains at least three players\", function () {\n  const json = pm.response.json();\n  pm.expect(json.players).to.be.an('array');\n  pm.expect(json.players.length).to.be.at.least(3);\n});"
             ]
           }
         }
@@ -4132,11 +4411,11 @@
     },
     {
       "key": "playerPassword",
-      "value": ""
+      "value": "BombPass-Demo-2026!"
     },
     {
       "key": "hostPassword",
-      "value": ""
+      "value": "BombPass-Demo-2026!"
     }
   ]
 }
