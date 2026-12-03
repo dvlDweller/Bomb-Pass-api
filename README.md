@@ -59,9 +59,11 @@ npm run dev
 
 Local development uses the `DB_*` values. Automated tests ignore `DATABASE_URL` and use the guarded test database described below.
 
-## Deployment (Render)
+## Deploying to Render
 
-The repository includes `render.yaml`, a Render Blueprint for one free web service and one free PostgreSQL database in the Singapore region. The live URL is intentionally not written in this README yet; it is added only after the first real deployment, and this repository does not claim the service is currently live.
+Live API: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1
+
+The repository includes `render.yaml`, a Render Blueprint for one free web service and one free PostgreSQL database in the Singapore region.
 
 ### Blueprint configuration
 
@@ -161,7 +163,10 @@ The API is documented with OpenAPI 3.0.3. The documentation routes are public an
 - Swagger UI: http://localhost:3001/api/v1/docs/
 - OpenAPI JSON: http://localhost:3001/api/v1/openapi.json
 
-After deployment, the same documentation routes are available under the live origin (`/api/v1/docs/` and `/api/v1/openapi.json`). The exact live origin is added to this README only after the first deployment.
+The same documentation routes are live at the deployment:
+
+- Swagger UI: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/docs/
+- OpenAPI JSON: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/openapi.json
 
 ### Authorizing in Swagger UI
 
