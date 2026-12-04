@@ -1,7 +1,9 @@
 // Week 16: writes docs/data-dictionary.md from the REAL database, so the
 // dictionary always matches the migrations.  npm run docs:dictionary
-// Run "npm run db:migrate" first. Then replace every [Your description] by hand.
-// Descriptions you already wrote are kept: the script reads the old file first.
+// Run "npm run db:migrate" first. Then replace every [Your description] (column)
+// and [Your table description] (table intro) by hand.
+// Descriptions you already wrote are kept: the script reads the old file first,
+// preserving both table intros and column descriptions.
 const fs = require('fs');
 const path = require('path');
 const { QueryTypes } = require('sequelize');
@@ -10,18 +12,41 @@ const { sequelize } = require('../src/models');
 const OUT = path.join(__dirname, '..', 'docs', 'data-dictionary.md');
 const q = (sql) => sequelize.query(sql, { type: QueryTypes.SELECT });
 
-// "| table.column | ... | description |" lines of the old file, by table.column.
+// Descriptions already written by hand in the old file: table intros and
+// "| table.column | ... | description |" lines, keyed separately.
 function oldDescriptions() {
-  if (!fs.existsSync(OUT)) return {};
-  const found = {};
+  if (!fs.existsSync(OUT)) return { tables: {}, columns: {} };
+  const tables = {};
+  const columns = {};
   let table = null;
-  for (const line of fs.readFileSync(OUT, 'utf8').split('\n')) {
+  let intro = [];
+  let collecting = false;
+
+  for (const line of fs.readFileSync(OUT, 'utf8').split(/\r?\n/)) {
     const heading = line.match(/^### `(\w+)`/);
-    if (heading) table = heading[1];
-    const cells = line.split('|').map((c) => c.trim());
-    if (table && cells.length > 7 && cells[1].startsWith('`')) found[`${table}.${cells[1].replace(/`/g, '')}`] = cells[cells.length - 2];
+    if (heading) {
+      table = heading[1];
+      intro = [];
+      collecting = true;
+      continue;
+    }
+    if (!table) continue;
+
+    if (line.startsWith('|')) {
+      if (collecting) {
+        const description = intro.join('\n').replace(/^\n+|\n+$/g, '');
+        if (description) tables[table] = description;
+        collecting = false;
+      }
+      const cells = line.split('|').map((c) => c.trim());
+      if (cells.length > 7 && cells[1].startsWith('`')) {
+        columns[`${table}.${cells[1].replace(/`/g, '')}`] = cells[cells.length - 2];
+      }
+    } else if (collecting) {
+      intro.push(line);
+    }
   }
-  return found;
+  return { tables, columns };
 }
 
 async function main() {
@@ -35,13 +60,17 @@ async function main() {
     const cons = await q(`SELECT c.conname, c.contype, pg_get_constraintdef(c.oid) AS def, a.attname AS col
       FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
       WHERE c.conrelid = '${table}'::regclass`);
-    lines.push(`### \`${table}\``, '', '| Column | Type | Null | Default | Keys and rules | Description |', '|---|---|---|---|---|---|');
+    lines.push(`### \`${table}\``, '', keep.tables[table] || '[Your table description]', '', '| Column | Type | Null | Default | Keys and rules | Description |', '|---|---|---|---|---|---|');
     for (const col of cols) {
       const type = col.len ? `${col.data_type}(${col.len})` : col.data_type;
-      const rules = cons.filter((c) => c.col === col.column_name)
+      // Only render constraint types the dictionary understands. PostgreSQL 18
+      // also reports NOT NULL constraints (contype 'n'), which would otherwise
+      // become empty strings and leave leading "; " separators.
+      const rules = cons
+        .filter((c) => c.col === col.column_name && ['p', 'f', 'u', 'c'].includes(c.contype))
         .map((c) => ({ p: 'PK', f: `FK ${c.def.replace(/^FOREIGN KEY \(\w+\) /, '')}`, u: `UNIQUE (${c.conname})`, c: `CHECK (${c.conname})` }[c.contype]))
         .join('; ');
-      const description = keep[`${table}.${col.column_name}`] || '[Your description]';
+      const description = keep.columns[`${table}.${col.column_name}`] || '[Your description]';
       let def = col.column_default || '';
       if (def.startsWith('nextval(')) def = 'auto number';
       else if (def) def = `\`${def.replace(/::[\w ]+/g, '').replace(/\|/g, '/')}\``;

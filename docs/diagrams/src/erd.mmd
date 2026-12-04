@@ -1,0 +1,159 @@
+---
+title: "Bomb Pass ERD - all 12 application tables"
+---
+erDiagram
+    users {
+        int user_id PK
+        varchar school_id UK "unique login id"
+        varchar full_name
+        varchar email UK "unique"
+        varchar role "CHECK PLAYER, HOST, ADMIN"
+        timestamptz created_at
+        varchar password_hash "nullable; login scope only"
+    }
+
+    question_sets {
+        int question_set_id PK
+        int owner_user_id FK
+        varchar title
+        text description "nullable"
+        varchar subject "nullable"
+        varchar grade_level "nullable"
+        varchar cover_path "nullable bare filename"
+    }
+
+    questions {
+        int question_id PK
+        int question_set_id FK "ON DELETE CASCADE"
+        text text
+        varchar type "CHECK multiple_choice, true_false"
+        smallint correct_index "CHECK >= 0; logical index, NOT an FK"
+        smallint time_limit_seconds "CHECK 5-30; default 15"
+    }
+
+    choices {
+        int choice_id PK
+        int question_id FK "ON DELETE CASCADE; UQ(question_id, choice_index)"
+        smallint choice_index "UQ(question_id, choice_index)"
+        varchar text
+    }
+
+    game_sessions {
+        int session_id PK
+        int host_user_id FK
+        int question_set_id FK
+        char join_code "CHECK ^[1-9][0-9]{5}$; partial UQ among open sessions"
+        varchar status "CHECK waiting, playing, ended"
+        smallint duration_limit_minutes "CHECK 5-15; stored config"
+        smallint bomb_time_limit_seconds "CHECK 20-60; stored config"
+        varchar session_end_reason "nullable; CHECK last_player, duration_limit, host_ended"
+        int bomb_holder_player_id FK "nullable; UNUSED by current service"
+        timestamptz bomb_expires_at "nullable; UNUSED by current service"
+        int current_question_id FK "nullable; real DB FK"
+        int current_cycle_number "CHECK >= 1; service keeps 1"
+        timestamptz question_expires_at "nullable; UNUSED by current service"
+        int winner_player_id FK "nullable; service keeps null"
+        timestamptz created_at
+        timestamptz started_at "nullable"
+        timestamptz ended_at "nullable"
+        timestamptz question_started_at "nullable; answer window start"
+        int current_position "nullable; one-based"
+    }
+
+    players {
+        int player_id PK
+        int session_id FK "ON DELETE CASCADE; UQ(session_id, user_id); UQ(session_id, nickname); UQ(session_id, final_rank)"
+        int user_id FK "UQ(session_id, user_id)"
+        varchar nickname "UQ(session_id, nickname)"
+        int score "CHECK >= 0; correct answer +10"
+        varchar player_status "CHECK JOINED, ACTIVE, ELIMINATED, FORFEITED, FINISHED"
+        varchar connection_status "CHECK CONNECTED, DISCONNECTED"
+        timestamptz joined_at
+        timestamptz last_seen_at
+        timestamptz disconnected_at "nullable"
+        timestamptz eliminated_at "nullable; unused"
+        timestamptz forfeited_at "nullable; unused"
+        timestamptz finished_at "nullable"
+        int final_rank "nullable; UQ(session_id, final_rank); CHECK > 0"
+    }
+
+    session_question_history {
+        int occurrence_id PK
+        int session_id FK "ON DELETE CASCADE; UQ(session_id, cycle_number, question_id)"
+        int cycle_number "CHECK >= 1; UQ(session_id, cycle_number, question_id)"
+        int question_id FK "UQ(session_id, cycle_number, question_id)"
+        timestamptz displayed_at
+    }
+
+    answers {
+        int answer_id PK
+        int player_id FK "ON DELETE CASCADE; UQ(player_id, question_id); UQ(player_id, occurrence_id)"
+        int occurrence_id FK "UQ(player_id, occurrence_id)"
+        int choice_id FK "nullable only for TIMEOUT"
+        varchar answer_status "CHECK CORRECT, INCORRECT, TIMEOUT"
+        int elapsed_ms "CHECK >= 0"
+        timestamptz submitted_at
+        int question_id FK "UQ(player_id, question_id)"
+    }
+
+    penalties {
+        int penalty_id PK
+        int player_id FK "ON DELETE CASCADE"
+        varchar reason "CHECK bomb_expiration"
+        timestamptz created_at
+    }
+
+    exp_transactions {
+        int exp_transaction_id PK
+        int user_id FK "UQ(user_id, session_id, reason)"
+        int session_id FK "UQ(user_id, session_id, reason)"
+        int amount "CHECK > 0; default 5"
+        varchar reason "CHECK SESSION_COMPLETION; UQ(user_id, session_id, reason)"
+        timestamptz awarded_at
+    }
+
+    voucher_catalog {
+        int voucher_id PK
+        int created_by FK
+        varchar name
+        text description "nullable"
+        int exp_cost "CHECK > 0; default 100"
+        int stock_limit "CHECK >= 0; default 0"
+        boolean is_active "default false"
+        timestamptz created_at
+    }
+
+    voucher_redemptions {
+        int redemption_id PK
+        int user_id FK "requester; partial UQ one PENDING per user"
+        int voucher_id FK
+        int processed_by FK "nullable; processing admin"
+        int exp_cost_snapshot "CHECK > 0"
+        varchar status "CHECK PENDING, APPROVED, REJECTED, ISSUED, CANCELLED"
+        timestamptz requested_at
+        timestamptz processed_at "nullable"
+    }
+
+    users ||--o{ question_sets : owns
+    users ||--o{ game_sessions : hosts
+    users ||--o{ players : plays
+    question_sets ||--o{ questions : contains
+    questions ||--o{ choices : has
+    question_sets ||--o{ game_sessions : source
+    game_sessions ||--o{ players : seats
+    questions |o--o{ game_sessions : current_question
+    players |o--o{ game_sessions : bomb_holder
+    players |o--o{ game_sessions : winner
+    game_sessions ||--o{ session_question_history : displays
+    questions ||--o{ session_question_history : appears_in
+    players ||--o{ answers : submits
+    session_question_history ||--o{ answers : occurrence
+    questions ||--o{ answers : targets
+    choices |o--o{ answers : selected
+    players ||--o{ penalties : receives
+    users ||--o{ exp_transactions : earns
+    game_sessions ||--o{ exp_transactions : awards
+    users ||--o{ voucher_catalog : creates
+    users ||--o{ voucher_redemptions : requests
+    voucher_catalog ||--o{ voucher_redemptions : redeems
+    users |o--o{ voucher_redemptions : processes

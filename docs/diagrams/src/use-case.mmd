@@ -1,0 +1,96 @@
+---
+title: "Bomb Pass API - use case overview"
+---
+flowchart LR
+  Player(("Player"))
+  Host(("Host"))
+  Admin(("Admin"))
+  Hub(("Library Game Hub"))
+
+  subgraph API["Bomb Pass API"]
+    direction TB
+    subgraph ACCOUNT["Account"]
+      direction TB
+      UCA1["Register account"]
+      UCA2["Log in / obtain JWT"]
+      UCA3["View current account"]
+    end
+
+    subgraph PLAY["Player gameplay"]
+      direction TB
+      UCP1["Join or rejoin session"]
+      UCP2["View session, question, players, and leaderboard"]
+      UCP3["Submit answer"]
+    end
+
+    subgraph HOSTCONTENT["Host content"]
+      direction TB
+      UCH1["Manage own question sets"]
+      UCH2["Manage own questions and choices"]
+      UCH3["Upload set cover"]
+    end
+
+    subgraph HOSTSESSION["Host session control"]
+      direction TB
+      UCS1["Create session"]
+      UCS2["Start session"]
+      UCS3["Advance exactly one question"]
+      UCS4["End session"]
+    end
+
+    subgraph ADMIN["Admin"]
+      direction TB
+      UAD1["List users"]
+      UAD2["Change user role"]
+      UAD3["Manage any set metadata, cover, or deletion"]
+      UAD4["Create, start, advance, or end any session"]
+    end
+
+    subgraph HUB["Hub contract"]
+      direction TB
+      UH1["Retrieve finished-game results"]
+    end
+  end
+
+  Player --> UCA1
+  Player --> UCA2
+  Player --> UCA3
+  Player --> UCP1
+  Player --> UCP2
+  Player --> UCP3
+
+  Host --> UCA2
+  Host --> UCH1
+  Host --> UCH2
+  Host --> UCH3
+  Host --> UCS1
+  Host --> UCS2
+  Host --> UCS3
+  Host --> UCS4
+  Host --> UCP2
+
+  Admin --> UCA2
+  Admin --> UCA3
+  Admin --> UAD1
+  Admin --> UAD2
+  Admin --> UAD3
+  Admin --> UAD4
+  Admin --> UCP2
+
+  Hub --> UH1
+
+  subgraph NOTES["Important boundaries"]
+    direction TB
+    N1["Public reads: /health, /game-info, /docs, /openapi.json, and session GET routes. No JWT is required, but an invalid or expired supplied Bearer token still returns 401."]:::note
+    N2["Admin can manage set metadata and covers across owners. Nested questions and choices remain owner-only, including for ADMIN."]:::note
+    N3["/results requires X-Hub-Key. It is not a Bearer-token route. There is no player-specific results endpoint."]:::note
+    N4["Not implemented: bomb passing, bomb countdown, penalties, elimination, forfeiture, repeated cycles, automatic advancement, automatic ending, or automatic winner."]:::note
+  end
+
+  classDef actor fill:#e8f1ff,stroke:#2457a7,stroke-width:2px,color:#111,font-weight:bold
+  classDef usecase fill:#f7fbff,stroke:#4b7bbd,color:#111
+  classDef note fill:#fffbe6,stroke:#b08900,color:#333
+
+  class Player,Host,Admin,Hub actor
+  class UCA1,UCA2,UCA3,UCP1,UCP2,UCP3,UCH1,UCH2,UCH3,UCS1,UCS2,UCS3,UCS4,UAD1,UAD2,UAD3,UAD4,UH1 usecase
+  class N1,N2,N3,N4 note
