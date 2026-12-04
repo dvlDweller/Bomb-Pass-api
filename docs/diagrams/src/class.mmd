@@ -1,0 +1,236 @@
+---
+title: "Bomb Pass API - class overview"
+---
+classDiagram
+  direction LR
+
+  namespace Controllers {
+    class AuthController
+    class AnswerController
+    class GameInfoController
+    class GameSessionController
+    class HealthController
+    class QuestionController
+    class QuestionSetController
+    class ResultsController
+    class UserController
+  }
+
+  namespace Services {
+    class AuthService {
+      <<module>>
+      +register(values)
+      +login(credentials)
+      +me(account)
+    }
+    class QuestionSetService {
+      <<module>>
+      +list(user, options)
+      +get(id, user, includeQuestions)
+      +create(values, user)
+      +update(id, changes, user)
+      +remove(id, user)
+      +updateCover(id, coverPath, user)
+      +assertOwnedAndMutable(id, user)
+    }
+    class QuestionService {
+      <<module>>
+      +list(questionSetId, user)
+      +create(questionSetId, values, user)
+      +update(questionSetId, questionId, changes, user)
+      +remove(questionSetId, questionId, user)
+      -validateQuestion(type, choices, correctIndex)
+      -getOwnedQuestionSet(questionSetId, user)
+      -assertMutable(questionSetId)
+    }
+    class GameSessionService {
+      <<module>>
+      +create(user, values)
+      +get(code)
+      +getCurrentQuestion(code)
+      +changeStatus(code, newStatus, user)
+      +advancePosition(code, requestedPosition, user)
+      +joinOrRejoin(code, nickname, user)
+      +listPlayers(code)
+      +calculateFinalRanks(players, winnerPlayerId)
+      +leaderboard(code, limit)
+    }
+    class AnswerService {
+      <<module>>
+      +submitAnswer(code, data, user)
+      +reconcileExpiredAnswers(session, transaction)
+    }
+    class ResultsService {
+      <<module>>
+      +listFinishedGames(since)
+    }
+    class UserService {
+      <<module>>
+      +list()
+      +changeRole(targetId, newRole, actor)
+    }
+    class HealthService {
+      <<module>>
+      +checkDatabase()
+    }
+  }
+
+  namespace Repositories {
+    class AnswerRepository
+    class GameSessionRepository
+    class HealthRepository
+    class QuestionRepository
+    class QuestionSetRepository
+    class ResultsRepository
+    class SessionQuestionHistoryRepository
+    class UserRepository
+  }
+
+  namespace Models {
+    class User {
+      <<SequelizeModel>>
+      +int user_id
+      +string school_id
+      +string full_name
+      +string email
+      +string role
+      +string password_hash
+    }
+    class QuestionSet {
+      <<SequelizeModel>>
+      +int question_set_id
+      +int owner_user_id
+      +string title
+      +text description
+      +string subject
+      +string grade_level
+      +string cover_path
+    }
+    class Question {
+      <<SequelizeModel>>
+      +int question_id
+      +int question_set_id
+      +text text
+      +string type
+      +smallint correct_index
+      +smallint time_limit_seconds
+    }
+    class Choice {
+      <<SequelizeModel>>
+      +int choice_id
+      +int question_id
+      +smallint choice_index
+      +string text
+    }
+    class GameSession {
+      <<SequelizeModel>>
+      +int session_id
+      +int host_user_id
+      +int question_set_id
+      +char join_code
+      +string status
+      +int current_question_id
+      +int current_position
+      +int current_cycle_number
+      +date started_at
+      +date question_started_at
+      +date ended_at
+      +string session_end_reason
+      +int bomb_holder_player_id
+      +int winner_player_id
+    }
+    class Player {
+      <<SequelizeModel>>
+      +int player_id
+      +int session_id
+      +int user_id
+      +string nickname
+      +int score
+      +string player_status
+      +string connection_status
+      +date joined_at
+      +date last_seen_at
+      +date finished_at
+      +int final_rank
+    }
+    class SessionQuestionHistory {
+      <<SequelizeModel>>
+      +int occurrence_id
+      +int session_id
+      +int cycle_number
+      +int question_id
+      +date displayed_at
+    }
+    class Answer {
+      <<SequelizeModel>>
+      +int answer_id
+      +int player_id
+      +int occurrence_id
+      +int question_id
+      +int choice_id
+      +string answer_status
+      +int elapsed_ms
+      +date submitted_at
+    }
+  }
+
+  class rankPlayers {
+    <<utility>>
+    +rankPlayers(players)
+  }
+
+  AuthController ..> AuthService
+  AnswerController ..> AnswerService
+  GameSessionController ..> GameSessionService
+  HealthController ..> HealthService
+  QuestionController ..> QuestionService
+  QuestionSetController ..> QuestionSetService
+  ResultsController ..> ResultsService
+  UserController ..> UserService
+
+  AuthService ..> UserRepository
+  QuestionSetService ..> QuestionSetRepository
+  QuestionSetService ..> QuestionRepository
+  QuestionSetService ..> GameSessionRepository
+  QuestionService ..> QuestionSetRepository
+  QuestionService ..> QuestionRepository
+  QuestionService ..> GameSessionRepository
+  GameSessionService ..> GameSessionRepository
+  GameSessionService ..> AnswerRepository
+  GameSessionService ..> QuestionRepository
+  GameSessionService ..> SessionQuestionHistoryRepository
+  GameSessionService ..> AnswerService
+  GameSessionService ..> QuestionSetService
+  GameSessionService ..> rankPlayers
+  AnswerService ..> AnswerRepository
+  AnswerService ..> GameSessionRepository
+  AnswerService ..> QuestionRepository
+  AnswerService ..> SessionQuestionHistoryRepository
+  ResultsService ..> ResultsRepository
+  ResultsService ..> rankPlayers
+  UserService ..> UserRepository
+  HealthService ..> HealthRepository
+
+  User "1" --> "0..*" QuestionSet : owns
+  User "1" --> "0..*" GameSession : hosts
+  User "1" --> "0..*" Player : plays
+  QuestionSet "1" --> "0..*" Question : contains
+  Question "1" --> "0..*" Choice : has
+  QuestionSet "1" --> "0..*" GameSession : source
+  GameSession "1" --> "0..*" Player : seats
+  GameSession "0..*" --> "0..1" Player : bomb holder (unused)
+  GameSession "0..*" --> "0..1" Player : winner (unused)
+  GameSession "1" --> "0..*" SessionQuestionHistory : occurrences
+  Question "1" --> "0..*" SessionQuestionHistory : appears in
+  Player "1" --> "0..*" Answer : submits
+  SessionQuestionHistory "1" --> "0..*" Answer : answered in
+  Question "1" --> "0..*" Answer : targets
+  Choice "0..*" --> "0..1" Answer : selected (nullable)
+  GameSession ..> Question : current_question_id (DB FK only)
+
+  note for GameSession "current_question_id is a real database FK, but src/models/index.js declares no Sequelize association for it. The service loads it through QuestionRepository."
+  note for GameInfoController "Serves static game-info config (src/config/game-info.js). No service or repository dependency."
+  note for rankPlayers "Utility module src/utils/rank-players.js used by GameSessionService and ResultsService."
+  note for Player "Schema states include ELIMINATED and FORFEITED, but the current service only produces JOINED, ACTIVE, and FINISHED."
+  note for Answer "choice_id is null only for TIMEOUT. Unique rules allow one answer per player per question and per occurrence."
+  note for QuestionSet "Database-only tables not modeled here: penalties, exp_transactions, voucher_catalog, voucher_redemptions. See the ERD."

@@ -1,49 +1,63 @@
-# Technical specification: [Your Game Title] API
+# Technical specification: Bomb Pass API
 
-Version [x.y.z], SE1 final build. Developer: [Your full name] ([your GitHub username]), BSCS [3-1 or 3-2]. Group: [Group name].
+Version 1.0.0, SE1 final build. Developer: Karl Abraham M. Saboco (dvlDweller), BSCS 3-2. Group: Bomb Pass Team (Group 7, BSCS 3-2).
 
 ## 1. Purpose and scope
 
-[Your description: what the game is, who plays it, who hosts it, what the Library Game Hub reads. Say what SE1 covers (the backend) and what SE2 will add (the frontend).]
+Bomb Pass is a multiplayer multiple-choice quiz game for the SorSU Bulan Campus library. Players register an account, join a hosted game with a six-digit code, pick a nickname, and answer timed questions; correct answers score points, while wrong answers and timeouts are recorded against the player's run. Hosts create question sets and choices, open a session, control its status, and advance or end the game. Administrators manage accounts and roles. The Library Game Hub reads finished games from `GET /results` with the shared `X-Hub-Key` header.
+
+SE1 covers the backend only: the Express API, PostgreSQL schema and migrations, authentication and authorization, question-bank management, gameplay timing and scoring, leaderboards, the Hub contract, automated tests, API documentation, and the Render deployment. SE2 will build the browser frontend against the same OpenAPI contract, using CORS-approved origins and the documented endpoints. The playable SE1 core is one-pass sequential gameplay with host-ended finalization; bomb passing, penalties, elimination, repeated question cycles, last-player and duration-limit endings, and automatic winner selection remain outside this build and are recorded as known limitations.
 
 ## 2. Architecture
 
 ![Architecture](diagrams/architecture.png)
 
-[Your description: the path of one request through your middleware and layers.]
+`src/app.js` builds the Express 5 app and runs middleware in a fixed order: Helmet, the CORS allow-list, Morgan request logging outside tests, `express.json()`, static serving of `/uploads`, then the `/api/v1` router. Inside the router, the public Hub endpoints (`/health`, `/game-info`, `/results`) and the documentation routes (Swagger UI and `openapi.json`) are mounted before `currentUser`; everything else is mounted after it. For a protected request, `currentUser` checks for a Bearer token, verifies it with `src/security/token.js`, and reloads the account from PostgreSQL so a changed role or deleted account takes effect immediately. The route then runs its `requireUser(...)` guard, its express-validator rules and the shared `validate` middleware, the controller, the service, the repository, and a Sequelize model. The result travels back as JSON; unmatched routes go to `notFound`, and thrown errors go to `errorHandler`, which returns the single `{ "error": { "code": "...", "message": "..." } }` shape. A malformed token is rejected on every route mounted after `currentUser`, while the Hub and documentation routes stay public because they are mounted earlier.
 
 | Layer | Folder | Responsibility | Never |
 |---|---|---|---|
-| Routes | `src/routes` | [Your description] | [Your description] |
-| Validators | `src/validators` | [Your description] | [Your description] |
-| Controllers | `src/controllers` | [Your description] | [Your description] |
-| Services | `src/services` | [Your description] | [Your description] |
-| Repositories | `src/repositories` | [Your description] | [Your description] |
-| Models | `src/models` | [Your description] | [Your description] |
+| Routes | `src/routes` | Map each method and path to its middleware chain and mount module routers under `/api/v1`. | Contain business rules, SQL, or authorization decisions beyond choosing a guard. |
+| Validators | `src/validators` | Declare express-validator rules for params, query, and body, and reject malformed input through `validate`. | Query the database, decide ownership, or contain gameplay rules. |
+| Controllers | `src/controllers` | Translate HTTP into service calls: read `req.user`, params, query, and body, then choose the status code and response body. | Contain SQL or business rules; they do not open transactions. |
+| Services | `src/services` | Enforce business rules, ownership, status transitions, timing, scoring, and transactions, and throw application errors. | Touch `req`/`res`, choose HTTP status codes, or write Sequelize queries directly. |
+| Repositories | `src/repositories` | Run Sequelize queries, eager-load associations, apply locks, and accept transactions. | Decide business policy or format HTTP responses. |
+| Models | `src/models` | Define tables, columns, associations, scopes, and model-level validation and defaults. | Handle requests or contain gameplay decisions. |
 
 ## 3. Data
 
-[Your description: how many tables, and a link to data-dictionary.md.]
+The database has 12 tables: `users`, `question_sets`, `questions`, `choices`, `game_sessions`, `players`, `session_question_history`, `answers`, `penalties`, `exp_transactions`, `voucher_catalog`, and `voucher_redemptions`. Every table, column, type, default, key, and rule is listed in [data-dictionary.md](data-dictionary.md).
 
 ![ERD](diagrams/erd.png)
 
-[Your description: the rules your database enforces by itself (UNIQUE, CHECK, foreign keys) and which code each becomes in constraint-map.js.]
+The main relationships are: `users` owns `question_sets` and hosts `game_sessions`; `question_sets` contains `questions`, and each `question` contains `choices`; a `game_sessions` row references its host, its question set, its current question, and optionally its bomb holder; `players` is one user's seat in one session; `session_question_history` records each question occurrence shown in a session; `answers` links a player to an occurrence, a question, and optionally a choice; `penalties` belongs to a player; `exp_transactions` links a user to a session; and `voucher_redemptions` links a user, a catalog voucher, and the processing administrator.
+
+PostgreSQL enforces the rules that must survive concurrency and code mistakes. Unique constraints cover `users.school_id`, `users.email`, one seat per `(session_id, user_id)`, one nickname per `(session_id, nickname)`, one final rank per `(session_id, final_rank)`, one choice index per `(question_id, choice_index)`, one occurrence per `(session_id, cycle_number, question_id)`, one answer per `(player_id, question_id)` and per `(player_id, occurrence_id)`, one EXP award per `(user_id, session_id, reason)`, and one pending voucher redemption per user. Check constraints cover the role list; the six-digit join-code format; session status, duration (5–15 minutes), bomb timer (20–60 seconds), and end reason; question type, non-negative correct index, and time limit (5–30 seconds); non-negative player scores, player and connection statuses, and a positive final rank; answer status and non-negative elapsed time, with `choice_id` null only for a timeout; the penalty reason; positive EXP amounts and the allowed award reason; and voucher cost, stock, and redemption status. Foreign keys cascade where child data has no meaning without its parent (session to players and history, player to answers and penalties, set to questions, question to choices) and otherwise restrict deletion.
+
+`src/errors/constraint-map.js` translates the constraints a client can realistically hit: `users_school_id_unique` becomes 409 `SCHOOL_ID_TAKEN`, `users_email_unique` becomes 409 `EMAIL_TAKEN`, `players_session_id_nickname_unique` becomes 409 `NICKNAME_TAKEN`, and `uq_answers_player_question` plus `uq_answers_player_occurrence` become 409 `ANSWER_ALREADY_SUBMITTED`. Any other unmapped constraint still returns 409 with the generic `CONFLICT` code, so a database rejection never escapes as a raw driver error.
 
 ## 4. Security
 
 | Concern | Decision |
 |---|---|
-| Passwords | [Your description] |
-| Login and tokens | [Your description] |
-| Roles | [Your description] |
-| Input | [Your description] |
-| Your game's trust boundary | [Your description: what the server decides instead of the client] |
-| Browsers (CORS) | [Your description] |
-| The Hub | [Your description] |
+| Passwords | Passwords are hashed with `bcryptjs` at cost factor 10, with a fresh random salt for every hash, and only the 60-character hash is stored. `password_hash` is nullable, excluded from the default model scope, and loaded only by the login scope. Registration requires 8–72 characters with at least one letter and one digit. Unknown school IDs are still compared against a fixed dummy hash, which reduces timing differences between the two failure paths, and wrong passwords and unknown accounts return the same 401 `INVALID_CREDENTIALS` response. Identical request timing is not guaranteed. |
+| Login and tokens | Login issues an HS256 JSON Web Token signed with `JWT_SECRET`, carrying `sub` (the user ID) and `role`, expiring after `JWT_EXPIRES_IN` (default `1h`). `currentUser` accepts only `Authorization: Bearer <token>`, verifies with an explicit `HS256` allow-list, and reloads the account from the database on every request, so a role change or deletion applies immediately. A missing header leaves `req.user` null and protected routes answer 401; a forged, damaged, or expired token answers 401 `INVALID_TOKEN` even on public routes mounted after `currentUser`. |
+| Roles | Accounts are `PLAYER`, `HOST`, or `ADMIN`. Registration always creates a `PLAYER` because `role` is not part of the registration rules and `matchedData()` drops it. `/users` is ADMIN-only. Question-set routes require HOST or ADMIN. A HOST can list, read, update, delete, and upload a cover only for sets they own; an ADMIN can list all sets and manage set metadata, updates, deletion, and covers across owners. Nested question and choice access remains owner-only, including for an ADMIN. Sessions can be created by HOST or ADMIN, status changes require the session host or ADMIN, joining requires any authenticated account, and answering requires an authenticated user who is seated and ACTIVE. An ADMIN cannot change their own role; that returns 409 `SELF_ROLE_CHANGE`. |
+| Input | Every route declares express-validator rules for its params, query, and body. Rules cover positive integer IDs, the six-digit join-code pattern, page and limit bounds, an allow-list of sortable columns and `asc`/`desc`, password strength, nickname length, 2–4 choices, and an answer body containing exactly `question_id` and `choice_id`. The shared `validate` middleware stops invalid requests with 400 `VALIDATION_FAILED` and field details before the controller runs. Sensitive status and answer bodies reject unexpected fields instead of silently ignoring them. |
+| Your game's trust boundary | The server decides what the client may not: it derives the host and set owner from the authenticated account, generates the join code, assigns choice indexes and the correct-answer comparison, measures elapsed time from `question_started_at`, records timeouts itself, enforces status transitions and minimum players, and calculates live and final ranks. `GET /sessions/{code}/question` deliberately omits `correct_index`, and clients submit only IDs, never scores, roles, or correctness. |
+| Browsers (CORS) | CORS uses an explicit allow-list from `CORS_ORIGINS`. A request with no `Origin` (curl, Postman, server-to-server) is allowed; a browser origin is allowed only when it exactly matches an entry, and an unapproved origin receives no `Access-Control-Allow-Origin` header. Helmet sets security headers with `crossOriginResourcePolicy: cross-origin` so uploaded cover images can be displayed by an approved frontend. |
+| The Hub | `GET /results` is a machine-to-machine endpoint guarded by `X-Hub-Key`. The supplied value and `HUB_API_KEY` are compared with `crypto.timingSafeEqual` only after their lengths match, and a missing or wrong key returns 401 `HUB_KEY_REQUIRED`. The endpoint exposes only ended games, their players, and the podium; it does not accept user JWTs and does not expose accounts or passwords. |
+| Uploads | `PUT /question-sets/{id}/cover` requires HOST or ADMIN. Before Multer writes anything, `requireQuestionSetOwner` loads the set, returns 404 `QUESTION_SET_NOT_FOUND` when it does not exist, and allows the upload only when the caller is the owning HOST or an ADMIN. Multer accepts exactly one file in the `cover` field, only `image/png` or `image/jpeg`, at most 1 MB, and ignores the client filename in favour of a server-generated `set-<id>-<uuid>.<ext>` name under `uploads/covers/`. Files are served read-only from `/uploads`; a wrong type returns 400 `INVALID_FILE_TYPE`, an oversized file returns 413 `FILE_TOO_LARGE`, and a missing file returns 400 `COVER_REQUIRED`. |
+| Public vs protected routes | Public: `/health`, `/game-info`, `/openapi.json`, `/docs/`, `POST /auth/register`, `POST /auth/login`, `GET /sessions/{code}`, `GET /sessions/{code}/question`, `GET /sessions/{code}/players`, and `GET /sessions/{code}/leaderboard`; `/results` is public only with the Hub key. Protected by a Bearer token: `/auth/me`, all `/users` routes, all `/question-sets` routes, session creation and status changes, joining, and answer submission. |
 
 ## 5. Quality
 
-[Your description: number of Jest tests (unit and HTTP), line coverage, the Postman run (requests and tests), the automatic check.]
+The Jest suite contains 145 tests in 22 test files: 110 unit tests and 35 HTTP/API tests. The unit tests mock repositories and models to isolate services, controllers, validators, ranking, timeout reconciliation, finalization, minimum-player rules, and the test-database guard; the API tests use Supertest against the Express app and the guarded test database, covering authentication, CORS, Hub results, gameplay, and the OpenAPI/Swagger contract. The last recorded coverage run (artifacts in `coverage/`, dated 30 November 2026) reports 72.08% line coverage (798 of 1107 lines), 71.13% statement coverage (823 of 1157), 48.51% branch coverage (293 of 604), and 59% function coverage (118 of 200) across 69 files.
+
+Two separate Postman collections are kept. The Week 11 collection (`postman/bomb-pass-week-11.postman_collection.json`) contains 98 requests and 167 individual `pm.test` assertions and is the local question-set, account, session, and whole-game regression collection; the last recorded Newman run during M3 executed 92 requests with 155 assertions and zero failures, before the collection was extended to its current 98 requests. The live smoke collection (`postman/live/bomb-pass-live-smoke.postman_collection.json`) is a separate collection with 50 requests and 103 individual `pm.test` assertions that creates a fresh host, three players, a set, a session, answers, and a finished game on the deployed database; it is run manually in the Postman Collection Runner against the Render URL and leaves its data behind by design. No exported live Runner report is stored in the repository, so this document does not claim a live pass count beyond the collection's 50 requests and 103 `pm.test` assertions.
+
+The automatic check is the GitHub Actions workflow `.github/workflows/check.yml`, which runs on every push and on manual dispatch. It starts a PostgreSQL 16 service, uses Node.js 22, installs with `npm ci`, creates the CI database, and runs the official `scripts/ci-check.js`; the same script runs locally through `npm run check`. Its scorecard covers setup, secrets, migrations, seed data, Hub endpoints, results, Git history, accounts, Postman, gameplay, tests, CORS, API documentation, the live API, and the portfolio documents.
+
+Known quality gaps are reported rather than hidden. Branch coverage is 48.51%, and the question and question-set validators, cover upload, and admin role-management paths have little or no direct automated coverage. The live smoke collection has no committed Runner report, and its production writes mean it is not part of CI. The gameplay limitations listed in Section 1 (bomb passing, penalties, elimination, repeated cycles, duration and last-player ending, automatic winner selection) are deliberately unimplemented, so no test claims them as working features.
 
 ## 6. Deployment
 
@@ -59,8 +73,12 @@ Free-plan limits: the web service spins down after inactivity and the first requ
 
 ## 7. Decisions and their reasons
 
-| Decision | Reason | Alternative not taken |
-|---|---|---|
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
-| [Your decision] | [Your reason] | [Your alternative] |
+| Decision | Reason | Accepted cost | Alternative not taken |
+|---|---|---|---|
+| Stateless JWT Bearer authentication with a fresh account lookup in `currentUser` | The free Render service can restart or sleep without losing a session store, the token survives horizontal future scaling, and reloading the account makes role changes and deletions effective on the next request. | One extra database query per authenticated request, and a token stays cryptographically valid until it expires even if the account is deleted (the lookup then rejects it). | Server-side sessions in a store or database table. |
+| Strict layers: routes, validators, controllers, services, repositories, models | Each layer has one job. Services can be unit-tested with mocked repositories, HTTP behaviour is testable with Supertest, and ownership and gameplay rules stay in one place instead of being copied into controllers. | More files, boilerplate, and indirection for small endpoints. | Fat controllers that mix HTTP, SQL, and business rules. |
+| PostgreSQL constraints are the final authority, with `constraint-map.js` translating known violations | Concurrency and any future code path still cannot store a duplicate account, nickname, answer, or invalid status; the client receives a stable 409 code instead of a raw driver error. | Every new constraint needs a migration and, if a client can hit it, a map entry; unmapped violations all collapse to generic `CONFLICT`. | Relying only on application-level checks before inserts. |
+| Server-authoritative timing, scoring, and answer checking | The client cannot report its own elapsed time, score, correctness, role, or session status. Timeouts are written by the server, `correct_index` is hidden from the public question endpoint, and final ranks are persisted rather than trusted from the client. | The API depends on the server clock and on a single writer for accurate windows; late-answer reconciliation and timeout persistence add service complexity. | Client-reported timers and scores, with the server merely storing them. |
+| A separate, guarded test database and a test-only database name | Tests rebuild schema and seed data on every run without touching development or production data. The `_test` suffix rule, the exact-name guard, and ignoring `DATABASE_URL` in test mode make an accidental wipe much harder. | Tests require a local PostgreSQL instance and explicit environment setup, and the suite cannot run against a shared or hosted database. | Running tests against the development database or an in-memory substitute. |
+| `bcryptjs` with cost factor 10 and a dummy hash for unknown accounts | The pure-JavaScript package needs no native compiler on Windows, Linux, or Render, and cost 10 keeps registration and login acceptably slow. The dummy comparison keeps the two login failure paths close in timing. | CPU cost on every login and registration, a fixed work factor, and no pepper or key rotation for hashes. | Native `bcrypt`, Argon2, or a faster unsalted digest. |
+| One free Render Blueprint with local disk for cover uploads | A single versioned `render.yaml` gives a public API and managed PostgreSQL at no cost, with migrations and admin bootstrap tied to the start command. | Spin-down latency, database expiry, a 1 GB limit, no automatic backups, one instance, and covers that disappear on deploy or restart because the disk is ephemeral. | A paid persistent disk, object storage, or a larger managed plan. |

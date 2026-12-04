@@ -1,0 +1,49 @@
+---
+title: "Bomb Pass API - runtime and deployment architecture"
+---
+flowchart LR
+  subgraph CLIENTS["External clients"]
+    direction TB
+    WEB["SE2 browser frontend<br/>approved CORS origin"]
+    SWAGGER["Swagger UI<br/>GET /api/v1/docs"]
+    HUB["Library Game Hub<br/>trusted server integration"]
+  end
+
+  subgraph RENDER["Render deployment - free plan, Singapore"]
+    direction LR
+    subgraph SERVICE["Web service - Node.js 24 / Express 5"]
+      direction TB
+      BOOT["Startup at deploy<br/>npm ci, then npm run start:render<br/>db:migrate -> create-admin -> node src/server.js"]
+      MW["Express middleware order<br/>1 Helmet<br/>2 CORS exact origin allow-list<br/>3 Morgan (outside tests)<br/>4 express.json()<br/>5 static /uploads<br/>6 /api/v1 router<br/>7 notFound<br/>8 errorHandler"]
+      PRE["Router before currentUser<br/>GET /health<br/>GET /game-info<br/>GET /results -> hubKey<br/>GET /docs and GET /openapi.json"]
+      CU["currentUser middleware<br/>Bearer JWT (HS256, 1h)<br/>reload account from PostgreSQL<br/>invalid or expired token -> 401 INVALID_TOKEN"]
+      PROT["Router after currentUser<br/>/auth: register and login public in effect, /me needs auth<br/>/users: ADMIN only<br/>/question-sets: HOST/ADMIN, nested content owner-only<br/>/sessions: create/PATCH HOST/ADMIN, join/answer authenticated"]
+      GUARDS["Guards and ownership<br/>requireUser(roles)<br/>requireQuestionSetOwner<br/>service-level owner checks<br/>hubKey on /results"]
+      LAYERS["Application layers<br/>Routes -> validators -> controllers<br/>-> services -> repositories -> Sequelize models"]
+      UPLOADS["Cover upload<br/>Multer field cover, PNG/JPEG <= 1 MB<br/>uploads/covers/ on local disk"]
+      ERR["notFound / errorHandler<br/>error: { code, message, details? }"]
+      BOOT --> MW --> PRE
+      PRE -->|router continues| CU
+      CU --> PROT --> GUARDS --> LAYERS
+      LAYERS --> UPLOADS
+      UPLOADS -.->|GET /uploads/covers/cover_path<br/>not under /api/v1| WEB
+      ERR -.->|JSON error response| WEB
+      MW -.-> ERR
+      PRE -.-> ERR
+    end
+    DB["PostgreSQL - Render database<br/>database bomb_pass<br/>12 application tables"]
+  end
+
+  NOTES["Operational boundaries<br/>- CORS is an exact origin allow-list, never a wildcard<br/>- Session reads, register, and login are after currentUser,<br/>  so a supplied invalid or expired Bearer token returns 401<br/>- /results uses X-Hub-Key, never a user Bearer token<br/>- No WebSocket, SSE, queue, scheduler, or background worker<br/>- Migrations and admin bootstrap run at startup only<br/>- Covers are ephemeral on Render and may vanish on redeploy<br/>- Health check is /api/v1/health; free services can cold-start"]
+
+  WEB -->|HTTPS request| MW
+  SWAGGER -->|HTTPS request| MW
+  HUB -->|GET /api/v1/results<br/>X-Hub-Key| PRE
+  LAYERS --> DB
+  SERVICE ~~~ NOTES
+  RENDER ~~~ NOTES
+
+  style CLIENTS fill:#eef6ff,stroke:#2457a7,stroke-width:2px
+  style RENDER fill:#fff7e8,stroke:#b08900,stroke-width:2px
+  style SERVICE fill:#ffffff,stroke:#b08900,stroke-width:1px
+  style NOTES fill:#f5f5f5,stroke:#999,stroke-width:1px,color:#333

@@ -1,0 +1,88 @@
+---
+title: "Bomb Pass API - host-controlled gameplay activity"
+---
+flowchart LR
+  subgraph HOST["Host lane"]
+    direction TB
+    H1["Prepare question set<br/>and nested questions"]
+    H2["Create session<br/>POST /sessions<br/>status = waiting"]
+    H3["Start session<br/>PATCH /sessions/{code}<br/>{ status: playing }"]
+    H4["Advance one question<br/>PATCH /sessions/{code}<br/>{ current_position: N+1 }"]
+    H5["End session<br/>PATCH /sessions/{code}<br/>{ status: ended }"]
+    H1 --> H2
+  end
+
+  subgraph PLAYER["Player lane"]
+    direction TB
+    P1["Register or log in"]
+    P2["Join or rejoin<br/>POST /sessions/{code}/players"]
+    P3["Fetch current question<br/>GET /sessions/{code}/question"]
+    P4["Submit answer<br/>POST /sessions/{code}/answers"]
+    P1 --> P2
+  end
+
+  subgraph SYSTEM["API / Service / Database lane"]
+    direction TB
+    A1["Validate join request:<br/>session waiting, nickname unique,<br/>capacity, one seat per user"]
+    D0{"At least 3<br/>players joined?"}
+    A3["Validate start:<br/>host/admin, non-empty set,<br/>at least 3 players"]
+    D1{"Valid start?"}
+    E1["409 NOT_ENOUGH_PLAYERS<br/>or QUESTION_SET_EMPTY"]
+    A4["Activate JOINED players,<br/>create first occurrence,<br/>position = 1"]
+    A5["Serve current question<br/>without correct_index"]
+    A6["Validate answer: ACTIVE seat,<br/>current question, choice,<br/>duplicate, elapsed window"]
+    D2{"Answer<br/>correct?"}
+    A7["Record answer and update score<br/>+10 correct / 0 incorrect<br/>reconcile TIMEOUT rows when due"]
+    A8["On advance: reconcile TIMEOUTs,<br/>require exactly next position,<br/>and window closed or all answered"]
+    D3{"Advance<br/>allowed?"}
+    E2["409 ANSWER_WINDOW_OPEN<br/>wait for answers or window close"]
+    A9["Create next occurrence,<br/>update position and question start"]
+    D4{"More questions<br/>remain?"}
+    A10["On end: reconcile TIMEOUTs,<br/>ACTIVE -> FINISHED, assign ranks,<br/>host_ended, winner null, ended_at"]
+    A1 --> D0
+    D0 -- "Yes" --> A3
+    A3 --> D1
+    D1 -- "No" --> E1
+    D1 -- "Yes" --> A4
+    A4 --> A5
+    A5 --> A6
+    A6 --> D2
+    D2 -- "Yes: +10<br/>No: 0" --> A7
+    A7 --> A8
+    A8 --> D3
+    D3 -- "No" --> E2
+    D3 -- "Yes" --> A9
+    A9 --> D4
+    D4 -- "Yes" --> A5
+  end
+
+  subgraph NOTES["Accuracy notes"]
+    direction TB
+    N1["No readiness endpoint exists."]:::note
+    N2["No automatic advancement and no automatic ending."]:::note
+    N3["No background timeout worker or timer. TIMEOUT rows are created by the next answer, advance, or end request."]:::note
+    N4["duration_limit_minutes and bomb_time_limit_seconds are stored configuration, not active game timers."]:::note
+    N5["Ending while waiting leaves players JOINED and not completed."]:::note
+    N6["There is no bomb passing, penalty, elimination, or forfeiture step."]:::note
+  end
+
+  H2 --> A1
+  P2 --> A1
+  D0 -- "No - wait for joins" --> P2
+  D0 -- "Yes - ready to start" --> H3
+  H3 --> A3
+  E1 -.-> H3
+  A5 --> P3
+  P4 --> A6
+  A7 --> H4
+  H4 --> A8
+  E2 -.-> P4
+  D4 -- "No - host must end" --> H5
+  H5 --> A10
+
+  style HOST fill:#eef6ff,stroke:#2457a7,stroke-width:2px
+  style PLAYER fill:#eefbf0,stroke:#2f7d3a,stroke-width:2px
+  style SYSTEM fill:#fff7e8,stroke:#b08900,stroke-width:2px
+  style NOTES fill:#f5f5f5,stroke:#999,stroke-width:1px
+  classDef note fill:#ffffff,stroke:#999,color:#333
+  class N1,N2,N3,N4,N5,N6 note

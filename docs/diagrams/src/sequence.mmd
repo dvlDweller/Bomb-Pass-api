@@ -1,0 +1,113 @@
+---
+title: "Bomb Pass API - successful gameplay sequence"
+---
+sequenceDiagram
+  autonumber
+  participant P as Player
+  participant H as Host
+  participant R as API route / middleware
+  participant GSC as GameSessionController
+  participant AC as AnswerController
+  participant GSS as GameSessionService
+  participant AS as AnswerService
+  participant REP as Repositories / Sequelize
+  participant DB as PostgreSQL
+
+  Note over P,H: Precondition: at least three players have joined before start.
+
+  P->>R: POST /sessions/{code}/players { nickname }
+  R->>R: requireUser() + code/nickname validation
+  R->>GSC: join(req)
+  GSC->>GSS: joinOrRejoin(code, nickname, user)
+  GSS->>REP: find session FOR UPDATE and existing seat
+  REP->>DB: SELECT session and player
+  DB-->>REP: session and seat rows
+  REP-->>GSS: result
+
+  alt Existing seat
+    GSS->>REP: markSeen(existingSeat)
+    GSS-->>GSC: { created:false, rejoined:true }
+    GSC-->>P: 200 { rejoined:true, session }
+  else New seat
+    GSS->>GSS: reject playing elsewhere, ended, not waiting, or full
+    GSS->>REP: createPlayer(session_id, user_id, nickname)
+    GSS-->>GSC: { created:true, rejoined:false }
+    GSC-->>P: 201 { rejoined:false, session }
+  end
+
+  Note over P,H: Other players repeat join until at least three seats exist.
+
+  H->>R: PATCH /sessions/{code} { status:"playing" }
+  R->>R: requireUser('HOST','ADMIN') + validation
+  R->>GSC: changeStatus(req)
+  GSC->>GSS: changeStatus(code, "playing", user)
+  GSS->>REP: verify host/admin, non-empty set, and player count
+  REP->>DB: SELECT questions and count players
+  DB-->>REP: questions and count
+  REP-->>GSS: result
+  GSS->>REP: activate JOINED players, create Q1 occurrence, update session
+  GSS-->>GSC: session (playing, position 1)
+  GSC-->>H: 200 { session }
+
+  P->>R: GET /sessions/{code}/question
+  R->>GSC: getCurrentQuestion(req)
+  GSC->>GSS: getCurrentQuestion(code)
+  GSS->>REP: find session and current question
+  REP->>DB: SELECT session, question, choices
+  DB-->>REP: rows
+  REP-->>GSS: question with choices
+  GSS-->>GSC: full question
+  GSC->>GSC: toQuestionJson() strips correct_index
+  GSC-->>P: 200 { question }
+
+  P->>R: POST /sessions/{code}/answers { question_id, choice_id }
+  R->>R: requireUser() + answer validation
+  R->>AC: submit(req)
+  AC->>AS: submitAnswer(code, data, user)
+  AS->>REP: load session, seat, question, occurrence
+  REP->>DB: SELECT session, player, question, occurrence
+  DB-->>REP: rows
+  REP-->>AS: result
+  AS->>AS: validate session playing, ACTIVE seat, current question id
+  AS->>AS: reconcileExpiredAnswers(session)
+  AS->>AS: validate choice membership, occurrence, duplicate answer, elapsed window
+  AS->>AS: compare selected choice_index with question.correct_index
+
+  alt Correct answer
+    AS->>REP: create Answer(CORRECT), increment score by 10
+    REP->>DB: INSERT answer, then UPDATE player score
+    AS-->>AC: answer DTO
+    AC-->>P: 201 { answer: CORRECT }
+  else Incorrect answer
+    AS->>REP: create Answer(INCORRECT), no score change
+    REP->>DB: INSERT answer
+    AS-->>AC: answer DTO
+    AC-->>P: 201 { answer: INCORRECT }
+  end
+
+  Note over P,H: Other ACTIVE players must answer, or the answer window must close, before advancement.
+
+  H->>R: PATCH /sessions/{code} { current_position:2 }
+  R->>GSC: changeStatus(req)
+  GSC->>GSS: advancePosition(code, 2, user)
+  GSS->>REP: reconcile timeouts, load questions, check next position
+  GSS->>GSS: verify window closed or every ACTIVE player answered
+  alt Window open and unanswered players remain
+    GSS-->>GSC: 409 ANSWER_WINDOW_OPEN
+    GSC-->>H: 409 { error }
+  else Ready to advance
+    GSS->>REP: create next occurrence and update position/question_started_at
+    GSS-->>GSC: session (position 2)
+    GSC-->>H: 200 { session }
+  end
+
+  H->>R: PATCH /sessions/{code} { status:"ended" }
+  R->>GSC: changeStatus(req)
+  GSC->>GSS: changeStatus(code, "ended", user)
+  GSS->>REP: reconcile timeouts, finalize ACTIVE players, calculate ranks
+  REP->>DB: UPDATE players and session
+  GSS-->>GSC: session (ended)
+  GSC-->>H: 200 { session }
+
+  Note over H,DB: ACTIVE players become FINISHED. Final ranks are assigned. session_end_reason is host_ended, winner_player_id remains null, and ended_at is recorded.
+  Note over P,DB: No background timeout worker exists. Timeouts are reconciled during a relevant answer, advance, or end request. No WebSocket push and no automatic advancement or ending.
