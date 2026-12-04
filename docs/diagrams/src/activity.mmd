@@ -23,7 +23,15 @@ flowchart LR
 
   subgraph SYSTEM["API / Service / Database lane"]
     direction TB
-    A1["Validate join request:<br/>session waiting, nickname unique,<br/>capacity, one seat per user"]
+    L1["Load session by join code<br/>404 SESSION_NOT_FOUND if missing"]
+    DJ{"Existing seat for this<br/>account in this session?"}
+    RJ["Reuse existing player seat<br/>update last_seen_at<br/>connection = CONNECTED"]
+    RJR["Return 200 rejoin response<br/>rejoined = true<br/>waiting-only restriction does not apply"]
+    NJ1["New seat: reject a seat in<br/>another playing session<br/>409 ALREADY_IN_GAME"]
+    NJ2["Require session status = waiting<br/>409 SESSION_ENDED or SESSION_NOT_JOINABLE"]
+    NJ3["Validate capacity<br/>409 SESSION_FULL"]
+    NJ4["Insert new seat<br/>nickname unique within session<br/>409 NICKNAME_TAKEN"]
+    NJR["Return 201 new-seat response<br/>rejoined = false"]
     D0{"At least 3<br/>players joined?"}
     A3["Validate start:<br/>host/admin, non-empty set,<br/>at least 3 players"]
     D1{"Valid start?"}
@@ -39,7 +47,15 @@ flowchart LR
     A9["Create next occurrence,<br/>update position and question start"]
     D4{"More questions<br/>remain?"}
     A10["On end: reconcile TIMEOUTs,<br/>ACTIVE -> FINISHED, assign ranks,<br/>host_ended, winner null, ended_at"]
-    A1 --> D0
+    L1 --> DJ
+    DJ -- "Yes" --> RJ
+    RJ --> RJR
+    DJ -- "No" --> NJ1
+    NJ1 --> NJ2
+    NJ2 --> NJ3
+    NJ3 --> NJ4
+    NJ4 --> NJR
+    NJR --> D0
     D0 -- "Yes" --> A3
     A3 --> D1
     D1 -- "No" --> E1
@@ -64,10 +80,11 @@ flowchart LR
     N4["duration_limit_minutes and bomb_time_limit_seconds are stored configuration, not active game timers."]:::note
     N5["Ending while waiting leaves players JOINED and not completed."]:::note
     N6["There is no bomb passing, penalty, elimination, or forfeiture step."]:::note
+    N7["Existing-seat rejoin skips the waiting-only, capacity, and nickname checks because the seat already exists. It updates last_seen_at and returns 200."]:::note
   end
 
-  H2 --> A1
-  P2 --> A1
+  H2 -- "share join code" --> P2
+  P2 --> L1
   D0 -- "No - wait for joins" --> P2
   D0 -- "Yes - ready to start" --> H3
   H3 --> A3
@@ -85,4 +102,4 @@ flowchart LR
   style SYSTEM fill:#fff7e8,stroke:#b08900,stroke-width:2px
   style NOTES fill:#f5f5f5,stroke:#999,stroke-width:1px
   classDef note fill:#ffffff,stroke:#999,color:#333
-  class N1,N2,N3,N4,N5,N6 note
+  class N1,N2,N3,N4,N5,N6,N7 note

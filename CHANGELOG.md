@@ -2,7 +2,7 @@
 
 All notable changes, newest first.
 
-> **Version history:** `0.1.0` through `0.4.0` are retrospective development-milestone labels, not previously tagged or published releases. `1.0.0` is the first formal release being prepared from the completed local M6 work; it has not yet been tagged, published, or merged.
+> **Version history:** `0.1.0` through `0.4.0` are retrospective development-milestone labels, not previously tagged or published releases. `1.0.0` is the first formal release being prepared from the completed M6 portfolio work submitted through PR #13. PR #13 is open and not merged; `1.0.0` has not been tagged or published.
 
 ## 1.0.0 — Weeks 15–16: M5 API documentation and deployment, M6 SE1 portfolio
 
