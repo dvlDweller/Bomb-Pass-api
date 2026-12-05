@@ -2,7 +2,7 @@
 
 All notable changes, newest first.
 
-> **Version history:** `0.1.0` through `0.4.0` are retrospective development-milestone labels, not previously tagged or published releases. `1.0.0` is the first formal release, prepared from the completed M6 portfolio work submitted through PR #13. PR #13 has been merged into `main` as merge commit `8a33c4ebfd3d5c7998259c10ef62f3a74c1f7467`; `1.0.0` has not yet been tagged or published.
+> **Version history:** `0.1.0` through `0.4.0` are retrospective development-milestone labels, not previously tagged or published releases. `1.0.0` is the first formal release, prepared from the completed M6 portfolio work submitted through PR #13 and its follow-up correction PR #14. PR #13 was merged into `main` as merge commit `8a33c4ebfd3d5c7998259c10ef62f3a74c1f7467`; PR #14 was merged as merge commit `1003f3a2e89109059d5125174bd2ed59d96ab9c8`. `v1.0.0` was tagged and published on December 5, 2026: https://github.com/dvlDweller/Bomb-Pass-api/releases/tag/v1.0.0
 
 ## 1.0.0 — Weeks 15–16: M5 API documentation and deployment, M6 SE1 portfolio
 
