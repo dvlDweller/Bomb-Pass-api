@@ -1,0 +1,16 @@
+L4 · Live OpenAPI document
+
+URL: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/openapi.json
+Command: curl -sS -i https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/openapi.json
+
+Observed:
+  status: 200
+  total time: 0.137568 s
+  content-type: application/json; charset=utf-8
+  bytes: 58393
+  info.title: Bomb Pass API
+  info.version: 1.0.0
+  path count: 19
+  server: cloudflare
+
+Note: the full document is not copied here; it is the same contract as src/docs/openapi.yaml.

@@ -1,0 +1,15 @@
+L1 · Live health
+
+URL: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/health
+Command: curl -sS -i https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/health
+
+Observed:
+  status: 200
+  total time: 28.417930 s
+  content-type: application/json; charset=utf-8
+  bytes: 133
+  server: cloudflare
+  date: Fri, 11 Dec 2026 03:40:40 GMT
+
+Response body:
+{"status":"ok","service":"bomb-pass-api","version":"1.0.0","database":"up","uptime_seconds":9,"timestamp":"2026-12-11T03:40:40.976Z"}

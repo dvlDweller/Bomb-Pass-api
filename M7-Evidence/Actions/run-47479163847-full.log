@@ -1,0 +1,491 @@
+﻿Hub Contract and set-up check	Set up job	∩╗┐2026-12-05T04:32:09.2206374Z Current runner version: '2.338.2'
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2227774Z ##[group]Runner Image Provisioner
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2228541Z Hosted Compute Agent
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2229129Z Version: 20261111.635
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2229648Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2230230Z Build Date: 2026-11-11T01:49:01Z
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2231039Z Worker ID: {8c4d5b6e-4e70-4f4e-a8f2-c6eae9c37516}
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2231627Z Region: westus2
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2232106Z Cloud: Azure
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2232561Z ##[endgroup]
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2233644Z ##[group]Operating System
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2234208Z Ubuntu
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2234674Z 26.04.1
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2235162Z LTS
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2235603Z ##[endgroup]
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2236058Z ##[group]Runner Image
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2236624Z Image: ubuntu-26.04
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2237120Z Version: 20261129.15.1
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2237965Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2239477Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2240335Z ##[endgroup]
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2241436Z ##[group]GITHUB_TOKEN Permissions
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2242997Z Contents: read
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2243504Z Metadata: read
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2243953Z Packages: read
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2244523Z ##[endgroup]
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2246143Z Secret source: Actions
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2246984Z Cache mode: write
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2247545Z Prepare workflow directory
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2594107Z Prepare all required actions
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.2648276Z Getting action download info
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.6097792Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:09.9667591Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Hub Contract and set-up check	Set up job	2026-12-05T04:32:10.2451842Z Complete job name: Hub Contract and set-up check
+Hub Contract and set-up check	Initialize containers	∩╗┐2026-12-05T04:32:10.2936434Z ##[group]Checking docker version
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:10.2947431Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.4846572Z '1.54'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.4859684Z Docker daemon API version: '1.54'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.4860409Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5082872Z '1.54'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5097674Z Docker client API version: '1.54'
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5102646Z ##[endgroup]
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5105062Z ##[group]Clean up resources from previous jobs
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5109564Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=e8a10d"
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5251807Z ##[command]/usr/bin/docker network prune --force --filter "label=e8a10d"
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5599861Z ##[endgroup]
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5600365Z ##[group]Create local container network
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.5608937Z ##[command]/usr/bin/docker network create --label e8a10d github_network_1fca004a07874fe184194be0267ba01b
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.6582343Z 214a997ac8c2a1cdeabb40a8cf4e18f96e469df43668b0fb97a400af76c8ebb7
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.6604008Z ##[endgroup]
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.6624981Z ##[group]Starting postgres service container
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:11.6642167Z ##[command]/usr/bin/docker pull postgres:16
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.5400480Z 16: Pulling from library/postgres
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7974775Z cfa3776983f1: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7975674Z c362828e9ca3: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7976097Z 9be9d0609035: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7976482Z 40748add9f4f: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7976854Z 72bd85048465: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7977254Z 3b9319a24e33: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7977623Z e91b6b814ba6: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7977991Z cc2ed79b34db: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7978352Z 46e4f78fd254: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7978718Z 34ff39ac908b: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7979061Z 111f378001d9: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7980995Z 91d82016f303: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.7981450Z 1be8baae3c53: Pulling fs layer
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:12.8884291Z cfa3776983f1: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0905524Z 46e4f78fd254: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0940123Z cc2ed79b34db: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0943282Z 34ff39ac908b: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0968903Z 91d82016f303: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0969815Z c362828e9ca3: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0978346Z 9be9d0609035: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.0983842Z 72bd85048465: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.1012338Z 1be8baae3c53: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.3887998Z e91b6b814ba6: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.3888509Z 40748add9f4f: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.3888798Z 111f378001d9: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:13.9887301Z 636bc81cf18f: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.0884732Z 7aa47411d7c7: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.0885711Z 3b9319a24e33: Download complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.2978083Z 1be8baae3c53: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.3000071Z 40748add9f4f: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.3964046Z e91b6b814ba6: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.4893706Z 46e4f78fd254: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.5924213Z c362828e9ca3: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.5943189Z 9be9d0609035: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.5944860Z 72bd85048465: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:14.5968256Z 111f378001d9: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1885076Z cfa3776983f1: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1893712Z cc2ed79b34db: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1900528Z 34ff39ac908b: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1907601Z 91d82016f303: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1920780Z 3b9319a24e33: Pull complete
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.1999303Z Digest: sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.2000771Z Status: Downloaded newer image for postgres:16
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.2004731Z docker.io/library/postgres:16
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:16.2082631Z ##[command]/usr/bin/docker create --name 504eae1ac986454299dff26800411a1c_postgres16_d80add --label e8a10d --network github_network_1fca004a07874fe184194be0267ba01b --network-alias postgres -p 5432:5432 --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10 -e "POSTGRES_PASSWORD=postgres" -e GITHUB_ACTIONS=true -e CI=true postgres:16
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.2771292Z 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.2795305Z ##[command]/usr/bin/docker start 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9323888Z 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9358062Z ##[command]/usr/bin/docker ps --all --filter id=9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9647191Z 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048 Up Less than a second (health: starting)
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9669940Z ##[command]/usr/bin/docker port 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9792177Z 5432/tcp -> 0.0.0.0:5432
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9792476Z 5432/tcp -> [::]:5432
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9834764Z ##[endgroup]
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9841291Z ##[group]Waiting for all services to be ready
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9851974Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:20.9981581Z starting
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:21.0004081Z postgres service is starting, waiting 2 seconds before checking again.
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:23.0004469Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:23.0127693Z starting
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:23.0141028Z postgres service is starting, waiting 3 seconds before checking again.
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:26.9071433Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:26.9194530Z healthy
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:26.9210664Z postgres service is healthy.
+Hub Contract and set-up check	Initialize containers	2026-12-05T04:32:26.9211556Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	∩╗┐2026-12-05T04:32:26.9438867Z ##[group]Run actions/checkout@v4
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9439266Z with:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9439447Z   fetch-depth: 0
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9439651Z   repository: dvlDweller/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9441926Z   token: ***
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9442103Z   ssh-strict: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9442273Z   ssh-user: git
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9442446Z   persist-credentials: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9442638Z   clean: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9442817Z   sparse-checkout-cone-mode: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443026Z   fetch-tags: false
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443205Z   show-progress: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443378Z   lfs: false
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443532Z   submodules: false
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443711Z   set-safe-directory: true
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9443918Z   allow-unsafe-pr-checkout: false
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9444303Z env:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9444462Z   NODE_ENV: development
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9444645Z   PORT: 3001
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9444808Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9444985Z   DB_PORT: 5432
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9445193Z   DB_NAME: ci_game
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9445361Z   DB_USER: postgres
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9512121Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9512451Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9512825Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9513206Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9513489Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:26.9513783Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9558353Z Syncing repository: dvlDweller/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9559674Z ##[group]Getting Git version info
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9560158Z Working directory is '/home/runner/work/Bomb-Pass-api/Bomb-Pass-api'
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9560715Z [command]/usr/bin/git version
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9662408Z git version 2.56.1
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9677467Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9688295Z Temporarily overriding HOME='/home/runner/work/_temp/06e653ef-5bb8-4daf-b3da-1aa2e3c28949' before making global git config changes
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9689098Z Adding repository directory to the temporary git global config as a safe directory
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:28.9693405Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Bomb-Pass-api/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0055276Z Deleting the contents of '/home/runner/work/Bomb-Pass-api/Bomb-Pass-api'
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0061436Z ##[group]Initializing the repository
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0062405Z [command]/usr/bin/git init /home/runner/work/Bomb-Pass-api/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0377615Z hint: Using 'master' as the name for the initial branch. This default branch name
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0378084Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0378551Z hint: to use in all of your new repositories, which will suppress this warning,
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0378871Z hint: call:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0379053Z hint:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0379295Z hint: 	git config --global init.defaultBranch <name>
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0379554Z hint:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0379836Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0380225Z hint: 'development'. The just-created branch can be renamed via this command:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0380517Z hint:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0380687Z hint: 	git branch -m <name>
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0381051Z hint:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0381316Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0502827Z Initialized empty Git repository in /home/runner/work/Bomb-Pass-api/Bomb-Pass-api/.git/
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0513079Z [command]/usr/bin/git remote add origin https://github.com/dvlDweller/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0749426Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0749788Z ##[group]Disabling automatic garbage collection
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0752899Z [command]/usr/bin/git config --local gc.auto 0
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0780169Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0780575Z ##[group]Setting up auth
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0786234Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.0812638Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.2874308Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.2906301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3142901Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3171664Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3409482Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3444392Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3444848Z ##[group]Fetching the repository
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:29.3453303Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0996368Z From https://github.com/dvlDweller/Bomb-Pass-api
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0996839Z  * [new branch]      docs/record-v1.0.0-release -> origin/docs/record-v1.0.0-release
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0997238Z  * [new branch]      feature/api-docs      -> origin/feature/api-docs
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0997747Z  * [new branch]      feature/auth          -> origin/feature/auth
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0998213Z  * [new branch]      feature/deploy        -> origin/feature/deploy
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0998664Z  * [new branch]      feature/deploy-prep   -> origin/feature/deploy-prep
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0999094Z  * [new branch]      feature/gameplay      -> origin/feature/gameplay
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0999521Z  * [new branch]      feature/portfolio     -> origin/feature/portfolio
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.0999980Z  * [new branch]      feature/question-bank -> origin/feature/question-bank
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1000678Z  * [new branch]      feature/question-set-controller-serialization -> origin/feature/question-set-controller-serialization
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1001632Z  * [new branch]      feature/question-sets -> origin/feature/question-sets
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1002255Z  * [new branch]      feature/session-join-response-format -> origin/feature/session-join-response-format
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1002981Z  * [new branch]      feature/sessions-and-joining -> origin/feature/sessions-and-joining
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1003565Z  * [new branch]      feature/tests         -> origin/feature/tests
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1004086Z  * [new branch]      fix/m6-release-status -> origin/fix/m6-release-status
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1004771Z  * [new branch]      fix/week11-module2-compliance -> origin/fix/week11-module2-compliance
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1005374Z  * [new branch]      main                  -> origin/main
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1005824Z  * [new tag]         v1.0.0                -> v1.0.0
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1009025Z [command]/usr/bin/git branch --list --remote origin/main
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1034324Z   origin/main
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1048907Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1064257Z ba4b48b12c07dade8a2a1229837c2386069b63b1
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1068023Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1068507Z ##[group]Determining the checkout info
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1069156Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1073619Z [command]/usr/bin/git sparse-checkout disable
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1229550Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1255615Z ##[group]Checking out the ref
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1259009Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1695726Z Switched to a new branch 'main'
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1737493Z branch 'main' set up to track 'origin/main'.
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1745359Z ##[endgroup]
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1785523Z [command]/usr/bin/git log -1 --format=%H
+Hub Contract and set-up check	Get the code, with its full history	2026-12-05T04:32:30.1806597Z ba4b48b12c07dade8a2a1229837c2386069b63b1
+Hub Contract and set-up check	Use the official check from the class template	∩╗┐2026-12-05T04:32:30.2044744Z ##[group]Run TEMPLATE=$(gh api "repos/dvlDweller/Bomb-Pass-api" --jq '.template_repository.full_name // empty' || true)
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2045471Z ^[[36;1mTEMPLATE=$(gh api "repos/dvlDweller/Bomb-Pass-api" --jq '.template_repository.full_name // empty' || true)^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2045903Z ^[[36;1mif [ -n "$TEMPLATE" ]; then^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2046329Z ^[[36;1m  curl -fsSL "https://raw.githubusercontent.com/$TEMPLATE/main/scripts/ci-check.js" -o scripts/ci-check.js^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2046789Z ^[[36;1m  echo "Using the official check from $TEMPLATE"^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2047032Z ^[[36;1melse^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2047373Z ^[[36;1m  echo "::warning::This repository was not made from the class template. Its own copy of the check was used."^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2047748Z ^[[36;1mfi^[[0m
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2080356Z shell: /usr/bin/bash -e {0}
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2080574Z env:
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2080760Z   NODE_ENV: development
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2081179Z   PORT: 3001
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2081342Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2081550Z   DB_PORT: 5432
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2081711Z   DB_NAME: ci_game
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2081878Z   DB_USER: postgres
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2082055Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2082239Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2082518Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2082797Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2082995Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2085237Z   GH_TOKEN: ***
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:30.2085417Z ##[endgroup]
+Hub Contract and set-up check	Use the official check from the class template	2026-12-05T04:32:32.3229273Z Using the official check from SorSuAi/cs313-game-api-template
+Hub Contract and set-up check	Install Node.js 22	∩╗┐2026-12-05T04:32:32.3312482Z ##[group]Run actions/setup-node@v4
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3312718Z with:
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3312890Z   node-version: 22
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3313062Z   cache: npm
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3313231Z   always-auth: false
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3313422Z   check-latest: false
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3315474Z   token: ***
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3315659Z env:
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3315814Z   NODE_ENV: development
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316000Z   PORT: 3001
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316162Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316331Z   DB_PORT: 5432
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316496Z   DB_NAME: ci_game
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316657Z   DB_USER: postgres
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3316826Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3317012Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3317295Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3317570Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3317763Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.3317972Z ##[endgroup]
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.4901158Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.4904994Z (node:2614) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.4905719Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:32.4906959Z ##[group]Environment details
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.4022164Z node: v22.23.5
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.4022562Z npm: 10.9.9
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.4022801Z yarn: 1.22.22
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.4023438Z ##[endgroup]
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.4038518Z [command]/opt/hostedtoolcache/node/22.23.5/x64/bin/npm config get cache
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.6266204Z /home/runner/.npm
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.9399798Z Cache hit for: node-cache-Linux-x64-npm-aeb967ccfd0fa2de95d5c2b590c81f71ebdd2c31fedd3a342077be3cebec4ab9
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:35.9519874Z (node:2614) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.2744770Z Received 6500188 of 19083100 (34.1%), 6.1 MBs/sec
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.2974977Z Received 19083100 of 19083100 (100.0%), 17.6 MBs/sec
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.2975438Z Cache Size: ~18 MB (19083100 B)
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.2993321Z [command]/usr/bin/tar -xf /home/runner/work/_temp/1ed86cf2-afe4-4c1e-a6ca-6215a1a93b8a/cache.tzst -P -C /home/runner/work/Bomb-Pass-api/Bomb-Pass-api --use-compress-program unzstd
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.4006567Z Cache restored successfully
+Hub Contract and set-up check	Install Node.js 22	2026-12-05T04:32:37.4018018Z Cache restored from key: node-cache-Linux-x64-npm-aeb967ccfd0fa2de95d5c2b590c81f71ebdd2c31fedd3a342077be3cebec4ab9
+Hub Contract and set-up check	Install the packages	∩╗┐2026-12-05T04:32:37.4744826Z ##[group]Run npm ci
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4745066Z ^[[36;1mnpm ci^[[0m
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821020Z shell: /usr/bin/bash -e {0}
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821243Z env:
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821411Z   NODE_ENV: development
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821601Z   PORT: 3001
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821767Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4821943Z   DB_PORT: 5432
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4822107Z   DB_NAME: ci_game
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4822282Z   DB_USER: postgres
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4822462Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4822661Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4822940Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4823223Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4823426Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:37.4823658Z ##[endgroup]
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:39.7638446Z npm warn deprecated dottie@2.0.7: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:40.3046904Z npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:40.3613174Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4379638Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4380476Z added 487 packages, and audited 488 packages in 5s
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4380990Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4381202Z 90 packages are looking for funding
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4381688Z   run `npm fund` for details
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4673830Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4674502Z 24 vulnerabilities (23 moderate, 1 critical)
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4674731Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4674917Z To address issues that do not require attention, run:
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4675199Z   npm audit fix
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4675353Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4675555Z To address all issues (including breaking changes), run:
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4675870Z   npm audit fix --force
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4676002Z 
+Hub Contract and set-up check	Install the packages	2026-12-05T04:32:42.4676104Z Run `npm audit` for details.
+Hub Contract and set-up check	Create the database	∩╗┐2026-12-05T04:32:42.5283970Z ##[group]Run npm run db:create
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5284247Z ^[[36;1mnpm run db:create^[[0m
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5314637Z shell: /usr/bin/bash -e {0}
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5314863Z env:
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5315034Z   NODE_ENV: development
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5315235Z   PORT: 3001
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5315396Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5336058Z   DB_PORT: 5432
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5336346Z   DB_NAME: ci_game
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5336589Z   DB_USER: postgres
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5336826Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5337098Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5337424Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5337720Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5337932Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.5338351Z ##[endgroup]
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.6160469Z 
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.6161147Z > bomb-pass-api@1.0.0 db:create
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.6161516Z > sequelize-cli db:create
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.6161653Z 
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.7981268Z 
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.7983855Z ^[[4mSequelize CLI [Node: 22.23.5, CLI: 6.6.5, ORM: 6.37.8]^[[24m
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.7984199Z 
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.8183430Z Loaded configuration file "src/config/database.js".
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:42.8183875Z Using environment "development".
+Hub Contract and set-up check	Create the database	2026-12-05T04:32:43.0331419Z Database ^[[94mci_game^[[39m created.
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	∩╗┐2026-12-05T04:32:43.0465154Z ##[group]Run node scripts/ci-check.js
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0465436Z ^[[36;1mnode scripts/ci-check.js^[[0m
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0495547Z shell: /usr/bin/bash -e {0}
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0495766Z env:
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0495933Z   NODE_ENV: development
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496122Z   PORT: 3001
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496293Z   DB_HOST: 127.0.0.1
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496467Z   DB_PORT: 5432
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496646Z   DB_NAME: ci_game
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496814Z   DB_USER: postgres
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0496991Z   DB_PASSWORD: postgres
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0497181Z   HUB_API_KEY: ci-check-hub-key
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0497457Z   JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0497738Z   JWT_EXPIRES_IN: 1h
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0498030Z   CORS_ORIGINS: http://hub.cs313.test
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:43.0498257Z ##[endgroup]
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0649675Z 
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0650556Z CS 313 automatic check
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0651170Z 
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0651816Z Γ£ö  A  package.json describes your game
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0652511Z       bomb-pass-api, by Karl Abraham M. Saboco
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0653162Z Γ£ö  A  README.md is filled in
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0653728Z Γ£ö  B  .env is not in the repository
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0654339Z Γ£ö  B  node_modules is not in the repository
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0654945Z Γ£ö  B  .env.example lists every key
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0655504Z Γ£ö  B  The API finds every .env key
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0656131Z Γ£ö  C  Every migration runs on an empty database
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0656767Z Γ£ö  C  Every migration can be undone
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0657356Z Γ£ö  C  Every migration runs again after the undo
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0657922Z Γ£ö  C  At least four tables exist
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0659196Z       answers, choices, exp_transactions, game_sessions, penalties, players, question_sets, questions, session_question_history, users, voucher_catalog, voucher_redemptions
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0660451Z Γ£ö  C  A users table, as in Design Change Notice 01
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0667714Z Γ£ö  C  One seat per account per game (UNIQUE with user_id)
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0668450Z       players_session_id_user_id_unique on players
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0669066Z Γ£ö  D  The seed data loads
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0669609Z Γ£ö  D  Every table has seed rows
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0670996Z       answers 8, choices 8, exp_transactions 3, game_sessions 2, penalties 3, players 10, question_sets 1, questions 2, session_question_history 3, users 9, voucher_catalog 2, voucher_redemptions 1
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0672320Z Γ£ö  D  Seeding a second time changes nothing
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0672897Z Γ£ö  E  The API starts
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0673468Z Γ£ö  E  GET /health answers 200, database "up"
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0674119Z Γ£ö  E  GET /game-info describes your build
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0674743Z       bomb-pass by dvlDweller
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0675464Z Γ£ö  E  An unknown address answers 404 in the error format
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0681140Z Γ£ö  F  GET /results without the Hub key answers 401
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0681984Z Γ£ö  F  GET /results with the key answers in the contract format
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0682632Z       1 finished game(s)
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0683358Z Γ£ö  F  The seed data has a finished game with 3 or more completed players
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0684143Z       game 202501: podium 1. Alice, 2. Bob, 2. Charlie
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0691963Z Γ£ö  F  ?since= returns only games that ended after it
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0696824Z Γ£ö  F  A wrong ?since= answers 400
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0697869Z Γ£ö  G  Commits were made with Git on your own computer
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0698434Z       68 commits checked
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0698965Z Γ£ö  G  At least 5 commits of your own
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0699445Z       68 commits
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0699953Z ΓÜá  G  Commit messages start with a type
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0700517Z       51 of 68, for example "feat(db): add users table"
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0701153Z 
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0701624Z 26 passed, 0 failed. Everything passed.
+Hub Contract and set-up check	Run the CS 313 check (the scorecard is in the Summary tab)	2026-12-05T04:32:47.0707359Z 
+Hub Contract and set-up check	Post Install Node.js 22	∩╗┐2026-12-05T04:32:47.1002301Z Post job cleanup.
+Hub Contract and set-up check	Post Install Node.js 22	2026-12-05T04:32:47.1987899Z (node:2979) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Hub Contract and set-up check	Post Install Node.js 22	2026-12-05T04:32:47.1988579Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Hub Contract and set-up check	Post Install Node.js 22	2026-12-05T04:32:47.1990740Z Cache hit occurred on the primary key node-cache-Linux-x64-npm-aeb967ccfd0fa2de95d5c2b590c81f71ebdd2c31fedd3a342077be3cebec4ab9, not saving cache.
+Hub Contract and set-up check	Post Get the code, with its full history	∩╗┐2026-12-05T04:32:47.2105716Z Post job cleanup.
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2811411Z [command]/usr/bin/git version
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2851365Z git version 2.56.1
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2883911Z Temporarily overriding HOME='/home/runner/work/_temp/78d3e9c7-204a-45f6-9085-faaabfe5b276' before making global git config changes
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2884990Z Adding repository directory to the temporary git global config as a safe directory
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2888568Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Bomb-Pass-api/Bomb-Pass-api
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2922311Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.2953155Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3239607Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3265613Z http.https://github.com/.extraheader
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3276168Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3308216Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3573646Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Hub Contract and set-up check	Post Get the code, with its full history	2026-12-05T04:32:47.3606454Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Hub Contract and set-up check	Stop containers	∩╗┐2026-12-05T04:32:47.3942470Z Print service container logs: 504eae1ac986454299dff26800411a1c_postgres16_d80add
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.3945910Z ##[command]/usr/bin/docker logs --details 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4073265Z  initdb: warning: enabling "trust" authentication for local connections
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4074208Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4075326Z  2026-12-05 04:32:22.052 UTC [1] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4076216Z  2026-12-05 04:32:22.052 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4076808Z  2026-12-05 04:32:22.052 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4077430Z  2026-12-05 04:32:22.056 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4078179Z  2026-12-05 04:32:22.058 UTC [62] LOG:  database system was shut down at 2026-12-05 04:32:21 UTC
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4078815Z  2026-12-05 04:32:22.062 UTC [1] LOG:  database system is ready to accept connections
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4079378Z  2026-12-05 04:32:25.986 UTC [73] FATAL:  role "root" does not exist
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4080096Z  2026-12-05 04:32:31.040 UTC [81] FATAL:  role "root" does not exist
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4080573Z  2026-12-05 04:32:36.092 UTC [89] FATAL:  role "root" does not exist
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4081218Z  2026-12-05 04:32:41.147 UTC [97] FATAL:  role "root" does not exist
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4081695Z  2026-12-05 04:32:46.204 UTC [119] FATAL:  role "root" does not exist
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4082245Z  The files belonging to this database system will be owned by user "postgres".
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4082753Z  This user must also own the server process.
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4083084Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4083409Z  The database cluster will be initialized with locale "en_US.utf8".
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4083953Z  The default database encoding has accordingly been set to "UTF8".
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4084471Z  The default text search configuration will be set to "english".
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4084870Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4085102Z  Data page checksums are disabled.
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4085410Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4085829Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4086327Z  creating subdirectories ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4086723Z  selecting dynamic shared memory implementation ... posix
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4087159Z  selecting default max_connections ... 100
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4087548Z  selecting default shared_buffers ... 128MB
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4087918Z  selecting default time zone ... Etc/UTC
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4088271Z  creating configuration files ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4088611Z  running bootstrap script ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4088981Z  performing post-bootstrap initialization ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4091083Z  syncing data to disk ... ok
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4091400Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4091623Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4091916Z  Success. You can now start the database server using:
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4092286Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4092593Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4092966Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4093649Z  waiting for server to start....2026-12-05 04:32:21.805 UTC [48] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4094327Z  2026-12-05 04:32:21.805 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4094778Z  2026-12-05 04:32:21.808 UTC [51] LOG:  database system was shut down at 2026-12-05 04:32:21 UTC
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4095177Z  2026-12-05 04:32:21.811 UTC [48] LOG:  database system is ready to accept connections
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4095473Z   done
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4095636Z  server started
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4096035Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4096291Z  /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4096595Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4096882Z  waiting for server to shut down...2026-12-05 04:32:21.918 UTC [48] LOG:  received fast shutdown request
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4097310Z  .2026-12-05 04:32:21.918 UTC [48] LOG:  aborting any active transactions
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4097751Z  2026-12-05 04:32:21.921 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4098156Z  2026-12-05 04:32:21.921 UTC [49] LOG:  shutting down
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4098464Z  2026-12-05 04:32:21.921 UTC [49] LOG:  checkpoint starting: shutdown immediate
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4099255Z  2026-12-05 04:32:21.923 UTC [49] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.003 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1504858, redo lsn=0/1504858
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4100045Z  2026-12-05 04:32:21.927 UTC [48] LOG:  database system is shut down
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4100307Z   done
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4100462Z  server stopped
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4100636Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4101009Z  PostgreSQL init process complete; ready for start up.
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4101372Z  
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4105636Z Stop and remove container: 504eae1ac986454299dff26800411a1c_postgres16_d80add
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:47.4109198Z ##[command]/usr/bin/docker rm --force 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:48.6044481Z 9adf975c450bc98a1c22089f46ac91b862e1d26edc8deb68b4a8970aec400048
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:48.6073161Z Remove container network: github_network_1fca004a07874fe184194be0267ba01b
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:48.6077035Z ##[command]/usr/bin/docker network rm github_network_1fca004a07874fe184194be0267ba01b
+Hub Contract and set-up check	Stop containers	2026-12-05T04:32:48.6731932Z github_network_1fca004a07874fe184194be0267ba01b
+Hub Contract and set-up check	Complete job	∩╗┐2026-12-05T04:32:48.6799420Z Cleaning up orphan processes
+Hub Contract and set-up check	Complete job	2026-12-05T04:32:48.7141186Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

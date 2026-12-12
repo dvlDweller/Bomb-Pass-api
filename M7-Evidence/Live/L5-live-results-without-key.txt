@@ -1,0 +1,14 @@
+L5 · Live /results without the Hub key
+
+URL: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/results
+Command: curl -sS -i https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/results
+
+Expected: 401 HUB_KEY_REQUIRED (the live key is not in this repository).
+
+Observed:
+  status: 401
+  total time: 0.122230 s
+  content-type: application/json; charset=utf-8
+
+Response body:
+{"error":{"code":"HUB_KEY_REQUIRED","message":"Send the library key in the X-Hub-Key header."}}

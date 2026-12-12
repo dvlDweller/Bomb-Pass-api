@@ -1,0 +1,18 @@
+SEC-01 · GET /api/v1/results without the Hub key
+
+Expected: HTTP 401 with error.code = HUB_KEY_REQUIRED.
+
+Command (no secret is sent):
+  curl -sS -i http://localhost:3001/api/v1/results
+
+Observed:
+  HTTP 401
+  content-type: application/json; charset=utf-8
+
+Response body:
+{"error":{"code":"HUB_KEY_REQUIRED","message":"Send the library key in the X-Hub-Key header."}}
+
+Checks:
+  PASS  status is 401
+  PASS  error.code is HUB_KEY_REQUIRED
+  PASS  no stack trace or SQL text

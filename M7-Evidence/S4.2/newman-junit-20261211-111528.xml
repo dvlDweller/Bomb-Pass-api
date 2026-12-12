@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Bomb Pass Week 11 Module 1 - Question Set CRUD Copy 3" tests="98" time="2.522">
+  <testsuite name="Log in (run this folder first) / Login as Host" id="3a97681b-af5d-4f9d-a7b8-5235a8e2fa39" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.345">
+    <testcase name="host login returns 200" time="0.345" classname="LogInRunThisFolderFirstLoginAsHost"/>
+    <testcase name="host login returns a JWT" time="0.345" classname="LogInRunThisFolderFirstLoginAsHost"/>
+  </testsuite>
+  <testsuite name="Log in (run this folder first) / Login as Other Host" id="8fbf44eb-b0c8-4194-bb33-3705443846a8" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.104">
+    <testcase name="other host login returns 200" time="0.104" classname="LogInRunThisFolderFirstLoginAsOtherHost"/>
+    <testcase name="other host login returns a JWT" time="0.104" classname="LogInRunThisFolderFirstLoginAsOtherHost"/>
+  </testsuite>
+  <testsuite name="Log in (run this folder first) / Login as Player" id="81e0865d-5ee8-496a-b2d2-5a983dc2d804" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.074">
+    <testcase name="player login returns 200" time="0.074" classname="LogInRunThisFolderFirstLoginAsPlayer"/>
+    <testcase name="player login returns a JWT" time="0.074" classname="LogInRunThisFolderFirstLoginAsPlayer"/>
+  </testsuite>
+  <testsuite name="Log in (run this folder first) / Login as M2 Player" id="b725f359-8f7b-437c-9e06-ff476a022d32" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.072">
+    <testcase name="m2 player login returns 200" time="0.072" classname="LogInRunThisFolderFirstLoginAsM2Player"/>
+    <testcase name="m2 player login returns a JWT" time="0.072" classname="LogInRunThisFolderFirstLoginAsM2Player"/>
+  </testsuite>
+  <testsuite name="Log in (run this folder first) / Login as Admin" id="590806ef-dd21-4337-b03f-7f7a55ae10d5" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.069">
+    <testcase name="admin login returns 200" time="0.069" classname="LogInRunThisFolderFirstLoginAsAdmin"/>
+    <testcase name="admin login returns a JWT" time="0.069" classname="LogInRunThisFolderFirstLoginAsAdmin"/>
+  </testsuite>
+  <testsuite name="Accounts / Register new user requesting ADMIN" id="9b813995-772a-454a-9a5f-a9a07cdf1477" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.114">
+    <testcase name="register returns 201" time="0.114" classname="AccountsRegisterNewUserRequestingAdmin"/>
+    <testcase name="registered role is PLAYER" time="0.114" classname="AccountsRegisterNewUserRequestingAdmin"/>
+    <testcase name="response does not expose password_hash" time="0.114" classname="AccountsRegisterNewUserRequestingAdmin"/>
+  </testsuite>
+  <testsuite name="Accounts / Register duplicate school ID" id="b2b172da-1dca-47a0-a2ed-6accbce669fa" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.089">
+    <testcase name="duplicate registration returns 409" time="0.089" classname="AccountsRegisterDuplicateSchoolId"/>
+    <testcase name="duplicate school ID code" time="0.089" classname="AccountsRegisterDuplicateSchoolId"/>
+  </testsuite>
+  <testsuite name="Accounts / Register weak password" id="a3c57442-6656-4033-b674-096a3b4c44ff" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="weak password returns 400" time="0.005" classname="AccountsRegisterWeakPassword"/>
+  </testsuite>
+  <testsuite name="Accounts / Login wrong password" id="4685c4c5-bca5-4811-80dd-80e200e694ab" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.070">
+    <testcase name="wrong password returns 401" time="0.070" classname="AccountsLoginWrongPassword"/>
+    <testcase name="wrong password code" time="0.070" classname="AccountsLoginWrongPassword"/>
+  </testsuite>
+  <testsuite name="Accounts / Login unknown school ID" id="f453cacf-a4f5-4bc3-aec1-c3c5b68e7e1e" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.070">
+    <testcase name="unknown school ID returns 401" time="0.070" classname="AccountsLoginUnknownSchoolId"/>
+    <testcase name="unknown school ID code" time="0.070" classname="AccountsLoginUnknownSchoolId"/>
+    <testcase name="unknown school ID has same message" time="0.070" classname="AccountsLoginUnknownSchoolId"/>
+  </testsuite>
+  <testsuite name="Accounts / Me with valid token" id="abb4eb7c-4f77-4ed8-befe-1ce00963f488" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="me with token returns 200" time="0.009" classname="AccountsMeWithValidToken"/>
+    <testcase name="me contains account" time="0.009" classname="AccountsMeWithValidToken"/>
+  </testsuite>
+  <testsuite name="Accounts / Me without token" id="511b58c7-5639-4255-8980-ef7e28a9ab65" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="me without token returns 401" time="0.004" classname="AccountsMeWithoutToken"/>
+  </testsuite>
+  <testsuite name="Accounts / Me with invalid token" id="a93ef71c-a32e-4306-be25-5526834ebad3" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="me with invalid token returns 401" time="0.005" classname="AccountsMeWithInvalidToken"/>
+  </testsuite>
+  <testsuite name="Accounts / Me with X-Demo-User only" id="7af10963-ba87-42a0-934b-64decfd93ca7" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="me with X-Demo-User returns 401" time="0.002" classname="AccountsMeWithXDemoUserOnly"/>
+  </testsuite>
+  <testsuite name="Accounts / Player lists users" id="80ce59af-d19c-466e-85da-f8153a249c67" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="player cannot list users" time="0.007" classname="AccountsPlayerListsUsers"/>
+  </testsuite>
+  <testsuite name="Accounts / Host lists users" id="bdeaeb2d-7219-4064-bdbb-d1181bc91400" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="host cannot list users" time="0.005" classname="AccountsHostListsUsers"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin lists users" id="f04b196b-b81b-4b0f-bf85-b8648a1b7e40" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="admin lists users" time="0.017" classname="AccountsAdminListsUsers"/>
+    <testcase name="users is an array" time="0.017" classname="AccountsAdminListsUsers"/>
+    <testcase name="users do not expose password_hash" time="0.017" classname="AccountsAdminListsUsers"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin changes registered user role" id="28c717ad-3a77-4fa4-b166-a53c9bb78ccc" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="role change returns 200" time="0.018" classname="AccountsAdminChangesRegisteredUserRole"/>
+    <testcase name="role is HOST" time="0.018" classname="AccountsAdminChangesRegisteredUserRole"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin changes own role" id="f5c7b8cf-90b2-47fb-823f-b4ecbea17e3f" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="self role change returns 409" time="0.006" classname="AccountsAdminChangesOwnRole"/>
+    <testcase name="self role change code" time="0.006" classname="AccountsAdminChangesOwnRole"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin changes unknown user role" id="f87c53e3-47b5-4c40-a296-34849c8e69dc" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="unknown user returns 404" time="0.005" classname="AccountsAdminChangesUnknownUserRole"/>
+    <testcase name="unknown user code" time="0.005" classname="AccountsAdminChangesUnknownUserRole"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin submits invalid role" id="de958c75-ba07-4f53-92fe-8b3bc6ef2e99" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="invalid role returns 400" time="0.004" classname="AccountsAdminSubmitsInvalidRole"/>
+  </testsuite>
+  <testsuite name="Accounts / Admin submits empty role body" id="cde409ab-ac39-4413-b0dd-818348f3a4f7" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="empty role body returns 400" time="0.004" classname="AccountsAdminSubmitsEmptyRoleBody"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Create sample question set" id="66df8f6c-9da6-4e33-a9ea-b6a1e6b44f79" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="create M2 set returns 201" time="0.014" classname="QuestionBankM2CreateSampleQuestionSet"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Paginate question sets" id="c9e6cd17-c113-4bb7-9543-a206ed50e9b3" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="paginated list returns 200" time="0.017" classname="QuestionBankM2PaginateQuestionSets"/>
+    <testcase name="paginated list has data and meta" time="0.017" classname="QuestionBankM2PaginateQuestionSets"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Empty search" id="2a2cf3e4-8e0b-4bde-9382-89603c0db5b4" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="empty search returns 200" time="0.009" classname="QuestionBankM2EmptySearch"/>
+    <testcase name="empty search has no data" time="0.009" classname="QuestionBankM2EmptySearch"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Invalid sort" id="330908dc-278f-4c64-ac51-3f126cba61ee" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="invalid sort returns 400" time="0.010" classname="QuestionBankM2InvalidSort"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Read set with questions" id="5419b33a-e3fe-46bf-9555-0239a3fa5336" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="include questions returns 200" time="0.022" classname="QuestionBankM2ReadSetWithQuestions"/>
+    <testcase name="questions are included" time="0.022" classname="QuestionBankM2ReadSetWithQuestions"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Create question" id="f82f8d17-d61c-47d8-9b83-a239eb7e2133" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="create question returns 201" time="0.020" classname="QuestionBankM2CreateQuestion"/>
+    <testcase name="question has four choices" time="0.020" classname="QuestionBankM2CreateQuestion"/>
+    <testcase name="correct index is 1" time="0.020" classname="QuestionBankM2CreateQuestion"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Multiple correct indices" id="46d49e86-822a-4d37-8e0e-f027d26c2fda" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="multiple correct indices returns 400" time="0.005" classname="QuestionBankM2MultipleCorrectIndices"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Player creates question" id="9c880e4b-ea0f-4f80-ad51-36cb76ba41c7" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="player creating question returns 403" time="0.004" classname="QuestionBankM2PlayerCreatesQuestion"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Mutate used question set" id="d5d6266b-1e8a-4152-98ae-e4960d42e17b" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="mutating a used set returns 409" time="0.008" classname="QuestionBankM2MutateUsedQuestionSet"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Upload valid cover" id="4e7d1984-918a-46c8-9128-cdd0a6a5d4c0" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="valid cover upload returns 200" time="0.022" classname="QuestionBankM2UploadValidCover"/>
+    <testcase name="cover path is stored" time="0.022" classname="QuestionBankM2UploadValidCover"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Upload wrong file type" id="293ba591-4146-427a-9baa-0d20cce37c87" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="wrong file type returns 400" time="0.006" classname="QuestionBankM2UploadWrongFileType"/>
+  </testsuite>
+  <testsuite name="Question bank / M2 - Upload oversized file" id="61211107-6b14-4d98-b5b7-0e2b35391be1" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.051">
+    <testcase name="oversized file returns 413" time="0.051" classname="QuestionBankM2UploadOversizedFile"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Login host" id="fb593633-be2e-43d2-af18-e474a8c7571e" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.073">
+    <testcase name="host login 200" time="0.073" classname="PlayAWholeGameLoginHost"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Register player 1" id="a3877e31-ed12-480a-9980-df474bcd9c49" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.075">
+    <testcase name="register p1 201" time="0.075" classname="PlayAWholeGameRegisterPlayer1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Login player 1" id="e0d30c95-f315-400e-893f-90a2b6389858" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.062">
+    <testcase name="player1 login 200" time="0.062" classname="PlayAWholeGameLoginPlayer1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Register player 2" id="c8414ef4-532d-4d0c-ae2f-94685a9e1705" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.064">
+    <testcase name="register p2 201" time="0.064" classname="PlayAWholeGameRegisterPlayer2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Login player 2" id="97256e96-a20f-49aa-9ef2-ca7f5bb8cacd" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.064">
+    <testcase name="player2 login 200" time="0.064" classname="PlayAWholeGameLoginPlayer2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Register player 3" id="0391cc59-c5f5-400b-b5ca-e387ca7a96c3" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.063">
+    <testcase name="register p3 201" time="0.063" classname="PlayAWholeGameRegisterPlayer3"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Login player 3" id="0eba901e-ab7f-424c-b89c-8d7361ab1bb8" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.063">
+    <testcase name="player3 login 200" time="0.063" classname="PlayAWholeGameLoginPlayer3"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Create question set" id="037b9ac9-9266-4cd4-a233-f4390d1239e1" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="create set 201" time="0.021" classname="PlayAWholeGameCreateQuestionSet"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Create question 1" id="4c589780-73f2-48ac-9b90-f15cb9554df8" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="create q1 201" time="0.011" classname="PlayAWholeGameCreateQuestion1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Create question 2" id="fb171175-afc4-4415-a39c-43df4fc817a1" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="create q2 201" time="0.009" classname="PlayAWholeGameCreateQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Set runStartedAt and create session" id="7a364a78-0ca1-43fb-8d84-9d36c8d5c911" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="create session 201" time="0.014" classname="PlayAWholeGameSetRunStartedAtAndCreateSession"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 1 joins" id="eef43125-de6c-439f-88e5-faffacc2e638" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="p1 join 201" time="0.017" classname="PlayAWholeGamePlayer1Joins"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 2 joins" id="f15b3895-6335-4a35-b852-ab90e96e1e62" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="p2 join 201" time="0.009" classname="PlayAWholeGamePlayer2Joins"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 3 joins" id="8760ca34-b838-4653-a362-ed43ae420bfb" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="p3 join 201" time="0.008" classname="PlayAWholeGamePlayer3Joins"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Host starts session" id="a1460969-7f75-4a00-a367-0b682198adea" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="start 200" time="0.014" classname="PlayAWholeGameHostStartsSession"/>
+    <testcase name="playing" time="0.014" classname="PlayAWholeGameHostStartsSession"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Get current question 1" id="1ff99de2-956a-4cf7-a80e-7b47db98fdfe" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="q1 200" time="0.004" classname="PlayAWholeGameGetCurrentQuestion1"/>
+    <testcase name="current is q1" time="0.004" classname="PlayAWholeGameGetCurrentQuestion1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 1 answers question 1" id="ea487d45-fcf5-4770-935a-7ab22e51f4cf" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="answer 201" time="0.015" classname="PlayAWholeGamePlayer1AnswersQuestion1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 2 answers question 1" id="deed4b77-ff7c-413e-bb60-383bcc704654" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="answer 201" time="0.009" classname="PlayAWholeGamePlayer2AnswersQuestion1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 3 answers question 1" id="da94d0a8-68e1-4431-91bf-3781018b7d58" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="answer 201" time="0.016" classname="PlayAWholeGamePlayer3AnswersQuestion1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Duplicate answer (player 1)" id="8187fc98-4f07-4e2d-9e07-5b0b87756d88" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="duplicate 409" time="0.020" classname="PlayAWholeGameDuplicateAnswerPlayer1"/>
+    <testcase name="duplicate code" time="0.020" classname="PlayAWholeGameDuplicateAnswerPlayer1"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Skip progression attempt" id="de61c01e-805f-4caa-9386-b2e8e25a538e" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="skip 409" time="0.007" classname="PlayAWholeGameSkipProgressionAttempt"/>
+    <testcase name="NOT_NEXT_QUESTION" time="0.007" classname="PlayAWholeGameSkipProgressionAttempt"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Advance to question 2" id="8684bc70-82f1-4b2c-b168-f0127fb5780b" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="advance 200" time="0.021" classname="PlayAWholeGameAdvanceToQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Get current question 2" id="9f18f52f-f93b-4af1-bcda-4412286014a2" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="q2 200" time="0.021" classname="PlayAWholeGameGetCurrentQuestion2"/>
+    <testcase name="current is q2" time="0.021" classname="PlayAWholeGameGetCurrentQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 1 answers question 2" id="eb7a8b32-278c-4afa-b337-d6f980e8c72f" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="answer 201" time="0.011" classname="PlayAWholeGamePlayer1AnswersQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 2 answers question 2" id="a3518cd8-4330-40e1-871e-aa2e6350a9da" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="answer 201" time="0.011" classname="PlayAWholeGamePlayer2AnswersQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Player 3 answers question 2" id="9c36538b-eea5-4f2c-bc85-66fb71b473a0" timestamp="2026-12-11T03:15:35.545Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="answer 201" time="0.011" classname="PlayAWholeGamePlayer3AnswersQuestion2"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Host ends session" id="1de86974-c981-4b27-8dd5-41ee09d79edf" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="end 200" time="0.015" classname="PlayAWholeGameHostEndsSession"/>
+    <testcase name="ended" time="0.015" classname="PlayAWholeGameHostEndsSession"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Get leaderboard" id="ae203f8c-c643-4c9f-b83f-6c4f21eb5d73" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.027">
+    <testcase name="leaderboard 200" time="0.027" classname="PlayAWholeGameGetLeaderboard"/>
+    <testcase name="three players" time="0.027" classname="PlayAWholeGameGetLeaderboard"/>
+    <testcase name="all finished" time="0.027" classname="PlayAWholeGameGetLeaderboard"/>
+  </testsuite>
+  <testsuite name="Play a whole game / Get results since run" id="b5ac83b8-873e-43d1-a084-171cf7970e13" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="results 200" time="0.012" classname="PlayAWholeGameGetResultsSinceRun"/>
+    <testcase name="game present" time="0.012" classname="PlayAWholeGameGetResultsSinceRun"/>
+    <testcase name="completed players" time="0.012" classname="PlayAWholeGameGetResultsSinceRun"/>
+  </testsuite>
+  <testsuite name="1. Create a question set successfully" id="c300d6e6-d66e-4f9b-aa0d-b93bf45387ce" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 201" time="0.005" classname="1CreateAQuestionSetSuccessfully"/>
+    <testcase name="Response contains the created question set" time="0.005" classname="1CreateAQuestionSetSuccessfully"/>
+  </testsuite>
+  <testsuite name="2. Invalid request fields" id="41714cb1-8749-4215-a304-54f2adb526a4" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 400" time="0.003" classname="2InvalidRequestFields"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.003" classname="2InvalidRequestFields"/>
+  </testsuite>
+  <testsuite name="3. Malformed JSON" id="d284f497-ac15-4a41-81eb-dc3b4dc328a6" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 400" time="0.003" classname="3MalformedJson"/>
+    <testcase name="Error code is INVALID_JSON" time="0.003" classname="3MalformedJson"/>
+  </testsuite>
+  <testsuite name="4. Missing authentication" id="f9c56f7d-6737-47ac-aca6-8a2a8dba63fc" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 401" time="0.003" classname="4MissingAuthentication"/>
+    <testcase name="Error code is AUTH_REQUIRED" time="0.003" classname="4MissingAuthentication"/>
+  </testsuite>
+  <testsuite name="5. Player accessing host-only route" id="41b70481-1e3d-476e-b6b9-3b801842316d" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 403" time="0.003" classname="5PlayerAccessingHostOnlyRoute"/>
+    <testcase name="Error code is FORBIDDEN" time="0.003" classname="5PlayerAccessingHostOnlyRoute"/>
+  </testsuite>
+  <testsuite name="6. List question sets as the host" id="36363a3b-235f-4c0d-a1ce-64550db0cdaa" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 200" time="0.005" classname="6ListQuestionSetsAsTheHost"/>
+    <testcase name="Response contains data array" time="0.005" classname="6ListQuestionSetsAsTheHost"/>
+  </testsuite>
+  <testsuite name="7. Read the newly created question set" id="fb50c7ed-ae46-4d39-86d1-b6661b2dc496" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 200" time="0.004" classname="7ReadTheNewlyCreatedQuestionSet"/>
+    <testcase name="Returned question set matches setId" time="0.004" classname="7ReadTheNewlyCreatedQuestionSet"/>
+  </testsuite>
+  <testsuite name="8. Read a nonexistent question-set ID" id="ba663397-7970-4542-a44d-a70c8b9e65aa" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="8ReadANonexistentQuestionSetId"/>
+    <testcase name="Error code is QUESTION_SET_NOT_FOUND" time="0.003" classname="8ReadANonexistentQuestionSetId"/>
+  </testsuite>
+  <testsuite name="9. Use a nonnumeric ID" id="de0f7b4e-72d8-4264-a0d5-f29167fd56a3" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="9UseANonnumericId"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.004" classname="9UseANonnumericId"/>
+  </testsuite>
+  <testsuite name="10. Update a question set as its owner" id="0b90d7a9-7474-4576-9f34-a9b58fab2ebc" timestamp="2026-12-11T03:15:35.545Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 200" time="0.005" classname="10UpdateAQuestionSetAsItsOwner"/>
+    <testcase name="Title was updated" time="0.005" classname="10UpdateAQuestionSetAsItsOwner"/>
+    <testcase name="PATCH cannot change question-set ownership" time="0.005" classname="10UpdateAQuestionSetAsItsOwner"/>
+  </testsuite>
+  <testsuite name="11. Update same question set as another host" id="76f9c3f5-8ce4-4374-9859-816f8e505c48" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 403" time="0.004" classname="11UpdateSameQuestionSetAsAnotherHost"/>
+    <testcase name="Error code is FORBIDDEN" time="0.004" classname="11UpdateSameQuestionSetAsAnotherHost"/>
+  </testsuite>
+  <testsuite name="12. PATCH with empty JSON body" id="5934e8cc-53c0-4acc-ba50-ac8620456411" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 400" time="0.003" classname="12PatchWithEmptyJsonBody"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.003" classname="12PatchWithEmptyJsonBody"/>
+  </testsuite>
+  <testsuite name="13. Delete the question set as its owner" id="3ba95bda-c293-4bbd-94b7-b6adb2d6b7d3" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status is 204" time="0.008" classname="13DeleteTheQuestionSetAsItsOwner"/>
+    <testcase name="Response body is empty" time="0.008" classname="13DeleteTheQuestionSetAsItsOwner"/>
+  </testsuite>
+  <testsuite name="M2 - Create Session" id="3ed12ff9-a7ba-494c-93a3-2ddeba1777ab" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Status is 201" time="0.006" classname="M2CreateSession"/>
+    <testcase name="Response contains session object" time="0.006" classname="M2CreateSession"/>
+  </testsuite>
+  <testsuite name="M2 - Player Create Session Rejected" id="f5f7fc5f-07b0-4ae9-b45a-9042e6495c57" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 403" time="0.003" classname="M2PlayerCreateSessionRejected"/>
+    <testcase name="Error code is FORBIDDEN" time="0.003" classname="M2PlayerCreateSessionRejected"/>
+  </testsuite>
+  <testsuite name="M2 - Get Session by Code" id="590d877d-07fa-4939-b482-c15869972344" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="M2GetSessionByCode"/>
+    <testcase name="Session join code matches captured code" time="0.003" classname="M2GetSessionByCode"/>
+  </testsuite>
+  <testsuite name="M2 - Valid Code Not Found" id="1e06ace9-1f13-40d4-9e67-8f06b7139805" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="M2ValidCodeNotFound"/>
+    <testcase name="Error code is SESSION_NOT_FOUND" time="0.003" classname="M2ValidCodeNotFound"/>
+  </testsuite>
+  <testsuite name="M2 - Reject Invalid Status" id="699366d1-7b08-4ad6-bc5e-9dc0dfc782d7" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="M2RejectInvalidStatus"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.004" classname="M2RejectInvalidStatus"/>
+  </testsuite>
+  <testsuite name="M2 - Join Session" id="d98849d0-8347-4ce8-bfa2-49c4f6672c68" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.026">
+    <testcase name="Status is 201" time="0.026" classname="M2JoinSession"/>
+    <testcase name="Response contains session and player fields" time="0.026" classname="M2JoinSession"/>
+  </testsuite>
+  <testsuite name="M2 - Nickname Too Short" id="6e1421c1-dacf-4b73-ab0b-3d7cab9d04d5" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="M2NicknameTooShort"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.004" classname="M2NicknameTooShort"/>
+  </testsuite>
+  <testsuite name="M2 - Rejoin Existing Player" id="114b013a-07ee-4264-ac4b-577310b4fb16" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Status is 200" time="0.007" classname="M2RejoinExistingPlayer"/>
+    <testcase name="Rejoin returns same player and score" time="0.007" classname="M2RejoinExistingPlayer"/>
+  </testsuite>
+  <testsuite name="M2 - Register Player 2" id="81dde94f-0992-45b0-8eef-50cb22367b47" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.074">
+    <testcase name="Status is 201" time="0.074" classname="M2RegisterPlayer2"/>
+    <testcase name="Registered M2 player has PLAYER role" time="0.074" classname="M2RegisterPlayer2"/>
+  </testsuite>
+  <testsuite name="M2 - Login Player 2" id="1e8e732a-863f-4e45-b4ff-7866692e0a91" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.063">
+    <testcase name="Status is 200" time="0.063" classname="M2LoginPlayer2"/>
+    <testcase name="Login returns a JWT" time="0.063" classname="M2LoginPlayer2"/>
+  </testsuite>
+  <testsuite name="M2 - Player 2 Joins" id="a74e4b91-4ffd-4df0-8cae-b4463d753bed" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="Status is 201" time="0.019" classname="M2Player2Joins"/>
+    <testcase name="Player 2 joined with a distinct nickname" time="0.019" classname="M2Player2Joins"/>
+  </testsuite>
+  <testsuite name="M2 - Register Player 3" id="7cb7c671-7f56-44f2-aa31-adb6bb651783" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.067">
+    <testcase name="Status is 201" time="0.067" classname="M2RegisterPlayer3"/>
+    <testcase name="Registered M2 player has PLAYER role" time="0.067" classname="M2RegisterPlayer3"/>
+  </testsuite>
+  <testsuite name="M2 - Login Player 3" id="ce6af237-c0e3-4574-9f05-f6d26c6282c6" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.062">
+    <testcase name="Status is 200" time="0.062" classname="M2LoginPlayer3"/>
+    <testcase name="Login returns a JWT" time="0.062" classname="M2LoginPlayer3"/>
+  </testsuite>
+  <testsuite name="M2 - Player 3 Joins" id="b5ff7faa-f0ca-4e92-acec-4df1a8b855d9" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="Status is 201" time="0.011" classname="M2Player3Joins"/>
+    <testcase name="Player 3 joined with a distinct nickname" time="0.011" classname="M2Player3Joins"/>
+  </testsuite>
+  <testsuite name="M2 - List Session Players" id="5e708dad-0dc0-443e-bc61-5c4ce6b268c6" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 200" time="0.004" classname="M2ListSessionPlayers"/>
+    <testcase name="Response contains at least three players" time="0.004" classname="M2ListSessionPlayers"/>
+  </testsuite>
+  <testsuite name="M2 - Reject Duplicate Nickname" id="d2d580e0-ed8d-4af1-bcc3-b0964d360575" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Status is 409" time="0.008" classname="M2RejectDuplicateNickname"/>
+    <testcase name="Error code is NICKNAME_TAKEN" time="0.008" classname="M2RejectDuplicateNickname"/>
+  </testsuite>
+  <testsuite name="M2 - Host Starts the Game" id="33a24f90-7c55-4c8f-b0b7-0cfa93735ba2" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="Status is 200" time="0.019" classname="M2HostStartsTheGame"/>
+    <testcase name="Session status changed to playing" time="0.019" classname="M2HostStartsTheGame"/>
+  </testsuite>
+  <testsuite name="M2 - New Player Joins Too Late" id="cc4710e7-4f38-414e-89f8-d83f05dce081" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Status is 409" time="0.006" classname="M2NewPlayerJoinsTooLate"/>
+    <testcase name="Error code is SESSION_NOT_JOINABLE" time="0.006" classname="M2NewPlayerJoinsTooLate"/>
+  </testsuite>
+  <testsuite name="M2 - Change Session Status" id="39812c28-89a2-49a1-8841-2022aa20a662" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Status is 200" time="0.012" classname="M2ChangeSessionStatus"/>
+    <testcase name="Session status changed to ended" time="0.012" classname="M2ChangeSessionStatus"/>
+  </testsuite>
+  <testsuite name="M2 - Reject Status Change After Ended" id="f963b8c5-103b-48c7-9f0b-f2cc16a4d80c" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 409" time="0.005" classname="M2RejectStatusChangeAfterEnded"/>
+    <testcase name="Error code is SESSION_ENDED" time="0.005" classname="M2RejectStatusChangeAfterEnded"/>
+  </testsuite>
+  <testsuite name="M2 - Join After Session Ended" id="bdc267d7-fd21-4adb-9025-e57ac99371cc" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Status is 409" time="0.006" classname="M2JoinAfterSessionEnded"/>
+    <testcase name="Error code is SESSION_ENDED" time="0.006" classname="M2JoinAfterSessionEnded"/>
+  </testsuite>
+  <testsuite name="M2 - Reject Invalid Code" id="00783a92-9105-4299-a1fe-6b31ed716e84" timestamp="2026-12-11T03:15:35.545Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="M2RejectInvalidCode"/>
+    <testcase name="Error code is VALIDATION_FAILED" time="0.004" classname="M2RejectInvalidCode"/>
+  </testsuite>
+</testsuites>

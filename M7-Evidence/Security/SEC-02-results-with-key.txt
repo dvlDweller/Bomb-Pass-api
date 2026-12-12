@@ -1,0 +1,20 @@
+SEC-02 · GET /api/v1/results with the valid Hub key
+
+Expected: HTTP 200 and the results contract; the key must never appear in the response.
+
+Command (key read from .env into memory, never printed):
+  curl -sS -i -H "X-Hub-Key: $HUB_API_KEY" http://localhost:3001/api/v1/results
+
+Observed:
+  HTTP 200
+  content-type: application/json; charset=utf-8
+  content-length: 3148
+
+Response body (sanitized excerpt):
+{"game":"bomb-pass","developer":"dvlDweller","generated_at":"2026-12-11T03:37:08.894Z","results":[{"session_code":"202501","started_at":"2026-09-30T08:05:00.000Z","ended_at":"2026-09-30T08:18:00.000Z","players":[{"school_id":"2099-1001","nickname":"Alice","score":20,"completed":true,"rank":1},{"school_id":"2099-1002","nickname":"Bob","score":10,"completed":true,"rank":2},{"school_id":"2099-1003","nickname":"Charlie","score":10,"completed":true,"rank":2},{"school_id":"2099-1004","nickname":"Diana","score":0,"completed":false,"rank":null},{"school_id":"2099-1005","nickname":"Eric","score":0,"completed":false,"rank":null}],"podium":[{"rank":1,"school_id":"2099-1001","nickname":"Alice","score":20},{"rank":2,"school_id":"2099-1002","nickname":"Bob","score":10},{"rank":2,"school_id":"2099-1003","nickname":"Charlie","score":10}]},{"session_code":"923032","started_at":"2026-12-11T01:56:50.932Z","ended_at":"2026-12-11T01:56:52.020Z","players":[{"school_id":"2099-9838","nickname":"PlayerOne","score":20,"completed":true,"rank":1},{"school_id":"2099-8870","nickname":"PlayerThree","score":20,"completed":true,"rank":1},{"school_id":"2099-7915","nickname":"PlayerTwo","score":20,"completed":true,"
+... [truncated; full body is 3148 characters]
+
+Checks:
+  PASS  status is 200
+  PASS  body contains a results array
+  PASS  Hub key does not appear in the response body

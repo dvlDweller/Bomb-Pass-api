@@ -1,0 +1,18 @@
+SEC-06 · Invalid Bearer token
+
+Expected: HTTP 401 with error.code = INVALID_TOKEN.
+
+Command:
+  curl -sS -i -H "Authorization: Bearer invalid-token" http://localhost:3001/api/v1/auth/me
+
+Observed:
+  HTTP 401
+  content-type: application/json; charset=utf-8
+
+Response body:
+{"error":{"code":"INVALID_TOKEN","message":"This token is not valid. Log in again."}}
+
+Checks:
+  PASS  status is 401
+  PASS  error.code is INVALID_TOKEN
+  PASS  no stack trace

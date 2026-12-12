@@ -1,0 +1,14 @@
+L3 · Live Swagger UI
+
+URL: https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/docs/
+Command: curl -sS -i https://bomb-pass-api-dvldweller-d9be.onrender.com/api/v1/docs/
+
+Observed:
+  status: 200
+  total time: 0.118987 s
+  content-type: text/html; charset=utf-8
+  bytes: 3114
+  page title: Bomb Pass API docs
+  server: cloudflare
+
+Note: the HTML shell is reachable; the page loads /openapi.json (L4).

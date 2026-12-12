@@ -1,0 +1,14 @@
+SEC-04 · CORS preflight from an unlisted origin
+
+Expected: no Access-Control-Allow-Origin header for http://evil.test.
+
+Command:
+  curl -sS -i -X OPTIONS -H "Origin: http://evil.test" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,authorization" http://localhost:3001/api/v1/auth/login
+
+Observed:
+  HTTP 200
+  access-control-allow-origin: (not present)
+
+Checks:
+  PASS  no access-control-allow-origin header
+  PASS  the unlisted origin is not echoed back

@@ -1,0 +1,59 @@
+﻿∩╗┐2026-12-05T04:32:43.0465154Z ##[group]Run node scripts/ci-check.js
+^[[36;1mnode scripts/ci-check.js^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  NODE_ENV: development
+  PORT: 3001
+  DB_HOST: 127.0.0.1
+  DB_PORT: 5432
+  DB_NAME: ci_game
+  DB_USER: postgres
+  DB_PASSWORD: postgres
+  HUB_API_KEY: ci-check-hub-key
+  JWT_SECRET: ci-check-jwt-secret-0123456789abcdef0123456789abcdef
+  JWT_EXPIRES_IN: 1h
+  CORS_ORIGINS: http://hub.cs313.test
+##[endgroup]
+
+CS 313 automatic check
+
+Γ£ö  A  package.json describes your game
+      bomb-pass-api, by Karl Abraham M. Saboco
+Γ£ö  A  README.md is filled in
+Γ£ö  B  .env is not in the repository
+Γ£ö  B  node_modules is not in the repository
+Γ£ö  B  .env.example lists every key
+Γ£ö  B  The API finds every .env key
+Γ£ö  C  Every migration runs on an empty database
+Γ£ö  C  Every migration can be undone
+Γ£ö  C  Every migration runs again after the undo
+Γ£ö  C  At least four tables exist
+      answers, choices, exp_transactions, game_sessions, penalties, players, question_sets, questions, session_question_history, users, voucher_catalog, voucher_redemptions
+Γ£ö  C  A users table, as in Design Change Notice 01
+Γ£ö  C  One seat per account per game (UNIQUE with user_id)
+      players_session_id_user_id_unique on players
+Γ£ö  D  The seed data loads
+Γ£ö  D  Every table has seed rows
+      answers 8, choices 8, exp_transactions 3, game_sessions 2, penalties 3, players 10, question_sets 1, questions 2, session_question_history 3, users 9, voucher_catalog 2, voucher_redemptions 1
+Γ£ö  D  Seeding a second time changes nothing
+Γ£ö  E  The API starts
+Γ£ö  E  GET /health answers 200, database "up"
+Γ£ö  E  GET /game-info describes your build
+      bomb-pass by dvlDweller
+Γ£ö  E  An unknown address answers 404 in the error format
+Γ£ö  F  GET /results without the Hub key answers 401
+Γ£ö  F  GET /results with the key answers in the contract format
+      1 finished game(s)
+Γ£ö  F  The seed data has a finished game with 3 or more completed players
+      game 202501: podium 1. Alice, 2. Bob, 2. Charlie
+Γ£ö  F  ?since= returns only games that ended after it
+Γ£ö  F  A wrong ?since= answers 400
+Γ£ö  G  Commits were made with Git on your own computer
+      68 commits checked
+Γ£ö  G  At least 5 commits of your own
+      68 commits
+ΓÜá  G  Commit messages start with a type
+      51 of 68, for example "feat(db): add users table"
+
+26 passed, 0 failed. Everything passed.
+

@@ -1,0 +1,46 @@
+{
+  "timestamp": "20261211-111528",
+  "collection": "bomb-pass-week-11-m7-s42.postman_collection.json",
+  "environment": "M7 S4.2 in-memory environment",
+  "expected": {
+    "requests": 98,
+    "assertions": 167,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "actual": {
+    "requests": 98,
+    "requestsFailed": 0,
+    "assertions": 167,
+    "passed": 167,
+    "failed": 0,
+    "requestErrors": 0,
+    "skipped": 0,
+    "failures": 0
+  },
+  "junit": {
+    "exists": true,
+    "sanitized": false,
+    "path": "C:\\Users\\karls\\github-projects\\Bomb-Pass-api\\M7-Evidence\\S4.2\\newman-junit-20261211-111528.xml"
+  },
+  "timings": {
+    "responseAverage": 25.73469387755103,
+    "responseMin": 2,
+    "responseMax": 345,
+    "responseSd": 41.963188683632296,
+    "dnsAverage": 0,
+    "dnsMin": 0,
+    "dnsMax": 0,
+    "dnsSd": 0,
+    "firstByteAverage": 0,
+    "firstByteMin": 0,
+    "firstByteMax": 0,
+    "firstByteSd": 0,
+    "started": 1796958935545,
+    "completed": 1796958945503
+  },
+  "failures": [],
+  "requestErrors": [],
+  "exitCode": 0
+}

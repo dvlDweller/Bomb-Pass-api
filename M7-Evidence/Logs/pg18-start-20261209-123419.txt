@@ -1,0 +1,2 @@
+2026-12-09 12:34:20 +08 LOG:  redirecting log output to logging collector process
+2026-12-09 12:34:20 +08 HINT:  Future log output will appear in directory "log".
