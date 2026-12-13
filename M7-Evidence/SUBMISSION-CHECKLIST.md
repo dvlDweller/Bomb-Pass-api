@@ -1,6 +1,6 @@
 # M7 Submission Checklist
 
-Use this list for the CS 313 Test Report submission. Everything below is already in the working tree; no Git operation is required to submit.
+Use this list for the CS 313 Test Report submission. The M7 report and evidence are version-controlled in this repository; no Git operation is required to prepare the submission.
 
 ## 1. Required deliverables
 
@@ -51,7 +51,7 @@ Do **not** submit `.env`, `node_modules/`, coverage output from a new run, or an
 | Check | Result |
 |---|---|
 | PDF page count | 22 pages |
-| PDF file size | 2,049,557 bytes |
+| PDF file size | 2,050,297 bytes |
 | PDF and submission copy | Byte-identical (same size and content) |
 | Section headings present | 11 of 11 |
 | Page numbers | "Page n of 22" on every non-cover page |
@@ -59,4 +59,4 @@ Do **not** submit `.env`, `node_modules/`, coverage output from a new run, or an
 | Placeholder/pending text | none |
 | Live secrets in text evidence | none found; the only password literal is the documented demo password in the committed collection copy |
 | Reviewer fields | blank |
-| Git writes | none (no commit, tag, push, merge or reset) |
+| Git writes during report assembly | None during report assembly; initial M7 report/evidence commit: `cd11840`. |

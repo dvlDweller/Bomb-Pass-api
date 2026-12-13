@@ -60,11 +60,11 @@ This report uses the official CS 313 Test Report structure: eleven numbered sect
 | Annotated tag object | `8d0efa82c18fd7c50418c8bade2c55977954703c` |
 | Tag target (`v1.0.0^{}`) | `1003f3a2e89109059d5125174bd2ed59d96ab9c8` |
 | Commit tested | **`ba4b48b12c07dade8a2a1229837c2386069b63b1`** |
-| Branch | `main` (HEAD, `origin/main`) |
+| Branch | `main` (the tested commit was `HEAD` and `origin/main` at test time) |
 | `git describe --tags --always` | `v1.0.0-3-gba4b48b` |
 | Working tree at test time | Tracked working tree clean; `M7-Evidence/` untracked. |
 
-**Why the tested commit is not the tag target.** Three commits follow `v1.0.0`: `ba4b48b` (merge of PR #15), `0f700cd` and `3b74b1d`. `git diff --stat v1.0.0..HEAD` reports only `CHANGELOG.md` and `docs/development-journey.md` (4 insertions, 4 deletions). The runtime code, database schema, tests and Postman collection at `ba4b48b` are identical to the release at `1003f3a`. The accurate statement is therefore: **tested `ba4b48b`, whose runtime code is the same as release `v1.0.0` at `1003f3a`; only release documentation differs.** The API itself reports `"version": "1.0.0"`.
+**Why the tested commit is not the tag target.** Three commits follow `v1.0.0`: `ba4b48b` (merge of PR #15), `0f700cd` and `3b74b1d`. `git diff --stat v1.0.0..ba4b48b` reports only `CHANGELOG.md` and `docs/development-journey.md` (4 insertions, 4 deletions). The runtime code, database schema, tests and Postman collection at `ba4b48b` are identical to the release at `1003f3a`. The accurate statement is therefore: **tested `ba4b48b`, whose runtime code is the same as release `v1.0.0` at `1003f3a`; only release documentation differs.** The API itself reports `"version": "1.0.0"`.
 
 ### 1.3 Evidence conventions
 
@@ -645,7 +645,7 @@ The three defects below are runtime defects. Each fix commit is an ancestor of `
 
 ### 11.2 Conclusion
 
-The Bomb Pass API is demonstrably working across the layers this project implemented. The full collection completed twice with 167/167 assertions, the manual pass covers 48 cases with every final assertion passing, and the Jest suite passes 145/145 tests. The six browser/curl security checks and four Swagger UI operations were performed against the local API. Separate public probes against the live Render service confirmed health, game information, Swagger UI availability, OpenAPI availability, and the Hub-key protection on `/results`. The three defect fixes show that the testing found real problems — an over-broad public response, an ownership-injection risk, and a lost timeout record — and that each was corrected and covered.
+The Bomb Pass API is demonstrably working across the layers this project implemented. The full collection completed twice with 167/167 assertions, the manual pass covers 48 cases with every final assertion passing, and the Jest suite passes 145/145 tests. The six browser/curl security checks and four Swagger UI operations were performed against the local API. Separate public probes against the live Render service confirmed health, game information, Swagger UI availability, OpenAPI availability, and the Hub-key protection on `/results`. The three defect fixes show that the testing found real problems — an over-broad public response, an ownership-injection risk, and a lost timeout record — and that each was corrected and the corrected behavior is demonstrated by the filed evidence.
 
 This is not a claim that every rubric requirement is complete. Two major rubric items remain incomplete: there is no current A–O GitHub Actions run, and the privileged six-step live gameplay smoke test could not be completed without live credentials. Additional evidence limitations are documented in Section 11.3.
 
