@@ -10,6 +10,18 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
+## SE1 Portfolio
+
+- [Technical specification](docs/technical-spec.md)
+- [Data dictionary](docs/data-dictionary.md)
+- [API reference](docs/api-reference.md)
+- [User guide](docs/user-guide.md)
+- [SE2 handoff](docs/se2-handoff.md)
+- [Six system diagrams](docs/diagrams/)
+- [Development journey](docs/development-journey.md)
+- [CS 313 Test Report](docs/test-report.pdf)
+- [Changelog and version history](CHANGELOG.md)
+
 ## Tech stack
 
 | Layer | Tool |
